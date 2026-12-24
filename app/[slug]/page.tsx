@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Breadcrumbs } from "@/components/breadcrumbs";
 import { Comments } from "@/components/comments";
 import { JsonLd } from "@/components/json-ld";
 import { Toc } from "@/components/toc";
+import { PageShell } from "@/components/ui/page-shell";
+import { Tag } from "@/components/ui/tag";
 import { getProfile } from "@/lib/data";
 import { formatDate } from "@/lib/format";
 import { getAdjacentPosts, getPostBySlug, getPublishedPosts } from "@/lib/posts";
@@ -96,102 +97,106 @@ export default async function PostPage({
   ];
 
   return (
-    <article className="py-10">
-      <JsonLd
-        data={jsonLdGraph(
-          blogPostingSchema(post),
-          breadcrumbSchema(schemaCrumbs),
-        )}
-      />
-      <Breadcrumbs items={parentCrumbs} />
-      <header className="mb-10" data-aos="fade-up">
-        <h1 className="text-[1.75rem] font-bold leading-relaxed tracking-wide">
-          {post.title}
-        </h1>
-        <p className="mt-3 font-mono text-xs tracking-wide text-muted">
-          <Link href="/about/" className="hover:text-accent">
-            {profile.name}
-          </Link>
-          <span className="mx-2 text-line">·</span>
-          <time dateTime={post.date}>{formatDate(post.date)}</time>
-          <span className="mx-2 text-line">/</span>
-          {post.readingTimeMinutes} min
-          {post.categories.length > 0 && (
-            <>
-              {" · "}
-              {post.categories.map((category, i) => (
-                <span key={category}>
-                  {i > 0 && "、"}
-                  <Link
-                    href={`/categories/${category}/`}
-                    className="hover:text-accent"
-                  >
-                    {category}
-                  </Link>
-                </span>
-              ))}
-            </>
+    <PageShell label="Blog" labelHref="/blog/" crumbs={parentCrumbs}>
+      <article className="max-w-[760px]">
+        <JsonLd
+          data={jsonLdGraph(
+            blogPostingSchema(post),
+            breadcrumbSchema(schemaCrumbs),
           )}
-        </p>
-        {post.cover && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={toAbsoluteHttps(post.cover)}
-            alt=""
-            loading="lazy"
-            className="mt-6 aspect-[2/1] w-full rounded-lg border border-line object-cover"
-          />
-        )}
-      </header>
-
-      <Toc entries={post.toc} />
-
-      <div
-        className="prose"
-        data-aos="fade-up"
-        data-aos-delay="100"
-        dangerouslySetInnerHTML={{ __html: post.html }}
-      />
-
-      {post.tags.length > 0 && (
-        <p className="mt-10 flex flex-wrap gap-x-3 gap-y-1 text-sm">
-          {post.tags.map((tag) => (
-            <Link
-              key={tag}
-              href={`/tags/${tag}/`}
-              className="text-muted transition-colors hover:text-accent"
-            >
-              #{tag}
+        />
+        <header className="enter-up mb-10">
+          <h1 className="text-h3 leading-snug lg:text-h1 lg:leading-snug">
+            {post.title}
+          </h1>
+          <p className="mt-5 text-caption text-ink-muted">
+            <Link href="/about/" className="transition-colors hover:text-ink">
+              {profile.name}
             </Link>
-          ))}
-        </p>
-      )}
+            <span className="mx-2 text-ink-30">·</span>
+            <time dateTime={post.date}>{formatDate(post.date)}</time>
+            <span className="mx-2 text-ink-30">/</span>
+            {post.readingTimeMinutes} min
+            {post.categories.length > 0 && (
+              <>
+                <span className="mx-2 text-ink-30">·</span>
+                {post.categories.map((category, i) => (
+                  <span key={category}>
+                    {i > 0 && "、"}
+                    <Link
+                      href={`/categories/${category}/`}
+                      className="transition-colors hover:text-ink"
+                    >
+                      {category}
+                    </Link>
+                  </span>
+                ))}
+              </>
+            )}
+          </p>
+          {post.cover && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={toAbsoluteHttps(post.cover)}
+              alt=""
+              // First thing on the page and usually its largest element:
+              // load it right away instead of lazily.
+              fetchPriority="high"
+              decoding="async"
+              className="mt-8 aspect-[2/1] w-full rounded-field object-cover"
+            />
+          )}
+        </header>
 
-      <nav className="mt-12 flex flex-col gap-2 border-t border-line pt-6 text-sm sm:flex-row sm:justify-between">
-        {prev ? (
-          <Link href={`/${prev.slug}/`} className="text-muted hover:text-accent">
-            ← {prev.title}
-          </Link>
-        ) : (
-          <span />
-        )}
-        {next ? (
-          <Link
-            href={`/${next.slug}/`}
-            className="text-muted hover:text-accent sm:text-right"
-          >
-            {next.title} →
-          </Link>
-        ) : (
-          <span />
-        )}
-      </nav>
+        <Toc entries={post.toc} />
 
-      <Comments
-        identifier={`/${slug}/`}
-        url={`${site.url}/${slug}/`}
-        title={post.title}
-      />
-    </article>
+        <div
+          className="enter-up prose [--enter-delay:200ms]"
+          dangerouslySetInnerHTML={{ __html: post.html }}
+        />
+
+        {post.tags.length > 0 && (
+          <ul className="mt-12 flex flex-wrap gap-3">
+            {post.tags.map((tag) => (
+              <li key={tag}>
+                <Tag href={`/tags/${tag}/`}>#{tag}</Tag>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        <nav
+          aria-label="上下篇文章"
+          className="mt-12 flex flex-col gap-4 border-t-2 border-ink pt-6 text-h6 leading-normal sm:flex-row sm:justify-between sm:gap-10"
+        >
+          {prev ? (
+            <Link
+              href={`/${prev.slug}/`}
+              className="text-ink-muted transition-colors hover:text-ink sm:max-w-[45%]"
+            >
+              ← {prev.title}
+            </Link>
+          ) : (
+            <span />
+          )}
+          {next ? (
+            <Link
+              href={`/${next.slug}/`}
+              className="text-ink-muted transition-colors hover:text-ink sm:max-w-[45%] sm:text-right"
+            >
+              {next.title} →
+            </Link>
+          ) : (
+            <span />
+          )}
+        </nav>
+
+        <Comments
+          identifier={`/${slug}/`}
+          url={`${site.url}/${slug}/`}
+          title={post.title}
+        />
+      </article>
+    </PageShell>
   );
 }

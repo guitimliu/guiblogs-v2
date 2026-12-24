@@ -1,39 +1,135 @@
+"use client";
+
 import Link from "next/link";
-import { ThemeToggle } from "@/components/theme-toggle";
+import { useEffect, useRef, useState } from "react";
+import { Icon } from "@/components/ui/icon";
+import { SiteTitle } from "@/components/ui/site-title";
 import { site } from "@/lib/site";
 
-const navItems = [
-  { href: "/blog/", label: "文章" },
-  { href: "/categories/", label: "分類" },
-  { href: "/about/", label: "關於" },
+export type NavLink = { label: string; href: string; external?: boolean };
+
+const mainMenu: NavLink[] = [
+  { label: "Works", href: "/#works" },
+  { label: "Blog", href: "/blog/" },
+  { label: "Tools", href: "/#tools" },
+  { label: "About", href: "/about/" },
 ];
 
-export function Header() {
+export function Header({ socialLinks }: { socialLinks: NavLink[] }) {
+  const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const sentinel = useRef<HTMLDivElement>(null);
+
+  // A 1px sentinel at the very top of the page: once it scrolls out of view
+  // the page has moved, and the header gets its backdrop. An observer instead
+  // of a scroll listener, so nothing runs while the page is just scrolling.
+  useEffect(() => {
+    if (!sentinel.current) return;
+    const observer = new IntersectionObserver(([entry]) => setScrolled(!entry.isIntersecting));
+    observer.observe(sentinel.current);
+    return () => observer.disconnect();
+  }, []);
+
+  // Lock page scroll behind the full-screen menu and close it on Escape.
+  useEffect(() => {
+    if (!open) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = previous;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
   return (
-    <header className="border-b border-line">
-      <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-5 py-7">
-        <Link
-          href="/"
-          className="font-display text-2xl italic tracking-tight transition-colors hover:text-accent"
-        >
-          {site.title}
-          <span className="not-italic text-accent">。</span>
-        </Link>
-        <div className="flex items-center gap-x-4">
-          <nav className="flex flex-wrap gap-x-5 gap-y-1 text-sm">
-            {navItems.map((item) => (
-              <Link
-                key={item.href}
+    <>
+      <div ref={sentinel} aria-hidden className="pointer-events-none absolute left-0 top-0 h-px w-px" />
+      <header
+        className={`fixed inset-x-0 top-0 z-40 px-3 pt-4 transition-[background-color,backdrop-filter] duration-300 lg:px-10 lg:pt-5 ${
+          scrolled ? "bg-paper/80 backdrop-blur-sm" : "bg-transparent"
+        }`}
+      >
+        <div className="mx-auto flex max-w-[1800px] items-center justify-between border-b-2 border-ink pb-4 lg:pb-5">
+          <SiteTitle />
+          <button
+            type="button"
+            aria-label="開啟選單"
+            aria-expanded={open}
+            onClick={() => setOpen(true)}
+            className="cursor-pointer lg:hidden"
+          >
+            <Icon name="menu" className="size-[34px]" />
+          </button>
+          <nav aria-label="主選單" className="hidden lg:block">
+            <ul className="flex items-center gap-10 wide:gap-20">
+              {mainMenu.map((item) => (
+                <li key={item.label}>
+                  <Link href={item.href} className="link-fill block py-2 text-h3">
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </div>
+      </header>
+
+      {/* Mobile menu */}
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="選單"
+        className={`fixed inset-0 z-50 flex flex-col bg-paper px-3 transition-[opacity,visibility] duration-300 lg:hidden ${
+          open ? "visible opacity-100" : "invisible opacity-0"
+        }`}
+      >
+        <div className="flex items-center justify-between border-b-2 border-ink pb-4 pt-4">
+          <Link href="/" onClick={() => setOpen(false)} className="text-h3">
+            {site.title}
+          </Link>
+          <button
+            type="button"
+            aria-label="關閉選單"
+            onClick={() => setOpen(false)}
+            className="cursor-pointer"
+          >
+            <Icon name="close" className="size-[34px]" />
+          </button>
+        </div>
+        <nav aria-label="主選單" className="flex flex-1 items-center justify-center">
+          <ul className="flex flex-col items-center gap-10">
+            {mainMenu.map((item) => (
+              <li key={item.label}>
+                <Link
+                  href={item.href}
+                  onClick={() => setOpen(false)}
+                  className="text-h1 font-normal tracking-[0.03em]"
+                >
+                  {item.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <ul className="flex flex-wrap items-center justify-center gap-x-10 gap-y-3 border-t-2 border-ink py-5">
+          {socialLinks.map((item) => (
+            <li key={item.label}>
+              <a
                 href={item.href}
-                className="text-muted underline-offset-4 transition-colors hover:text-accent hover:underline"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-h6"
               >
                 {item.label}
-              </Link>
-            ))}
-          </nav>
-          <ThemeToggle />
-        </div>
+              </a>
+            </li>
+          ))}
+        </ul>
       </div>
-    </header>
+    </>
   );
 }

@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Breadcrumbs } from "@/components/breadcrumbs";
 import { JsonLd } from "@/components/json-ld";
+import { Icon } from "@/components/ui/icon";
+import { PageShell } from "@/components/ui/page-shell";
 import { formatMonthDay } from "@/lib/format";
 import { getArchives } from "@/lib/posts";
 import {
@@ -25,47 +26,48 @@ const schemaCrumbs: Crumb[] = [
 
 export default function ArchivesPage() {
   return (
-    <div className="py-10">
+    <PageShell label="Archives" crumbs={parentCrumbs} heading="歸檔">
       <JsonLd
         data={jsonLdGraph(
           collectionPageSchema({ name: "歸檔", url: `${site.url}/archives/` }),
           breadcrumbSchema(schemaCrumbs),
         )}
       />
-      <Breadcrumbs items={parentCrumbs} />
-      <h1 className="text-2xl font-bold" data-aos="fade-up">
-        歸檔
-      </h1>
-      {getArchives().map(({ year, posts }, i) => (
-        <section
-          key={year}
-          className="mt-10"
-          data-aos="fade-up"
-          data-aos-delay={Math.min(i * 80, 240)}
-        >
-          <h2 className="select-none font-display text-5xl font-bold leading-none text-line">
-            {year}
-          </h2>
-          <ul className="mt-4 space-y-2">
-            {posts.map((post) => (
-              <li key={post.slug} className="flex gap-4">
-                <time
-                  dateTime={post.date}
-                  className="shrink-0 font-mono text-xs leading-7 text-muted"
-                >
-                  {formatMonthDay(post.date)}
-                </time>
-                <Link
-                  href={`/${post.slug}/`}
-                  className="leading-7 transition-colors hover:text-accent"
-                >
-                  {post.title}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))}
-    </div>
+      <div className="flex flex-col gap-20 lg:gap-[120px]">
+        {getArchives().map(({ year, posts }) => (
+          <section key={year} className="enter-up flex flex-col gap-5" data-enter-on-view>
+            <h2 className="text-h2 font-normal lg:text-h1 lg:font-normal">
+              {year}
+            </h2>
+            <ul>
+              {posts.map((post) => (
+                <li key={post.slug} className="pt-5">
+                  <Link
+                    href={`/${post.slug}/`}
+                    // Every post is listed here; don't prefetch them all.
+                    prefetch={false}
+                    className="group flex gap-3 border-b-2 border-ink pb-5"
+                  >
+                    <Icon
+                      name="arrow-forward"
+                      className="size-6 transition-transform duration-300 group-hover:translate-x-1"
+                    />
+                    <span className="min-w-0 flex-1 text-h6 leading-normal lg:text-h5 lg:leading-normal">
+                      {post.title}
+                    </span>
+                    <time
+                      dateTime={post.date}
+                      className="shrink-0 text-h6 leading-normal text-ink-muted lg:text-h5 lg:leading-normal"
+                    >
+                      {formatMonthDay(post.date)}
+                    </time>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
+    </PageShell>
   );
 }

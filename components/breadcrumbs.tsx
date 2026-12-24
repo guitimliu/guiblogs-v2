@@ -12,12 +12,12 @@ export function Breadcrumbs({ items }: { items: Crumb[] }) {
   return (
     <nav
       aria-label="麵包屑"
-      className="mb-6 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-xs text-muted"
+      className="mb-6 flex flex-wrap items-center gap-x-2 gap-y-1 text-caption text-ink-muted"
     >
       {items.map((item, i) => (
         <span key={item.url} className="flex items-center gap-x-2">
-          {i > 0 && <span className="text-line">/</span>}
-          <Link href={item.url} className="hover:text-accent">
+          {i > 0 && <span className="text-ink-30">/</span>}
+          <Link href={item.url} className="inline-block py-1.5 transition-colors hover:text-ink">
             {item.name}
           </Link>
         </span>

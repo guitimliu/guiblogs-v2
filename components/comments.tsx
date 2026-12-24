@@ -63,11 +63,11 @@ export function Comments({ identifier, url, title }: CommentsProps) {
   }, [visible, identifier, url, title]);
 
   return (
-    <section ref={containerRef} className="mt-12 border-t border-line pt-10">
+    <section ref={containerRef} className="mt-12 border-t-2 border-ink pt-10">
       <div id="disqus_thread" />
       <noscript>
         請啟用 JavaScript 才能瀏覽{" "}
-        <a href="https://disqus.com/?ref_noscript" className="text-accent">
+        <a href="https://disqus.com/?ref_noscript" className="underline underline-offset-4">
           Disqus 提供的留言
         </a>
         。

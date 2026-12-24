@@ -1,83 +1,254 @@
 @import "tailwindcss";
 
-:root {
-  --bg: #fbf6ec;
-  --bg-surface: #f4ecdc;
-  --ink: #34291c;
-  --ink-soft: #5e5040;
-  --ink-muted: #7c6649;
-  --accent: #b04e1d;
-  --line: #e9dcc6;
-}
+/* ------------------------------------------------------------------
+   Design tokens — from the Gui Site Figma file (2023).
+   Everything the UI kit uses lives here; components only consume
+   these names, never raw hex / px values.
+   ------------------------------------------------------------------ */
+@theme {
+  /* Color: Primary/Black + its 50 / 30 / 10% steps, White, Background/Gray */
+  --color-ink: #111111;
+  /* Secondary text. 50% black is the design value but only reaches 3.5:1 on
+     white; 68% gives 5.9:1 (WCAG AA needs 4.5:1) and still reads as muted. */
+  --color-ink-muted: rgb(17 17 17 / 0.68);
+  --color-ink-50: #11111180;
+  --color-ink-30: #1111114d;
+  --color-ink-10: #1111111a;
+  --color-paper: #ffffff;
+  --color-surface: #f4f4f4;
 
-:root[data-theme="dark"] {
-  --bg: #211a12;
-  --bg-surface: #2b2318;
-  --ink: #efe5d3;
-  --ink-soft: #d3c4ac;
-  --ink-muted: #9d8a6e;
-  --accent: #e3925a;
-  --line: #3b3122;
-  color-scheme: dark;
-}
+  /* Tools card gradients (one pair per card, cycled) */
+  --color-blob-1a: #ffad31;
+  --color-blob-1b: #ffd439;
+  --color-blob-2a: #f0ff3f;
+  --color-blob-2b: #00ffc2;
+  --color-blob-3a: #ff3fe0;
+  --color-blob-3b: #00b2ff;
+  --color-blob-4a: #07d0ff;
+  --color-blob-4b: #06ffed;
 
-@theme inline {
-  --color-background: var(--bg);
-  --color-surface: var(--bg-surface);
-  --color-ink: var(--ink);
-  --color-soft: var(--ink-soft);
-  --color-muted: var(--ink-muted);
-  --color-accent: var(--accent);
-  --color-line: var(--line);
-  --font-body: var(--font-body), "Noto Serif TC", "Songti TC", serif;
-  --font-display: var(--font-display), Georgia, serif;
-  --font-mono: var(--font-mono), ui-monospace, monospace;
+  /* Type: Bricolage Grotesque for Latin, Noto Sans TC for CJK */
+  --font-sans: var(--font-latin), var(--font-cjk), "Noto Sans TC",
+    "PingFang TC", "Microsoft JhengHei", sans-serif;
+  --font-mono: var(--font-code), ui-monospace, "SF Mono", Menlo, monospace;
+
+  /* Title/H1 … H6 — line-height 1.2, letter-spacing 3% (H1: 5%) */
+  --text-h1: 2.5rem;
+  --text-h1--line-height: 1.2;
+  --text-h1--letter-spacing: 0.05em;
+  --text-h1--font-weight: 500;
+  --text-h2: 2rem;
+  --text-h2--line-height: 1.2;
+  --text-h2--letter-spacing: 0.03em;
+  --text-h2--font-weight: 500;
+  --text-h3: 1.75rem;
+  --text-h3--line-height: 1.2;
+  --text-h3--letter-spacing: 0.03em;
+  --text-h3--font-weight: 500;
+  --text-h4: 1.5rem;
+  --text-h4--line-height: 1.2;
+  --text-h4--letter-spacing: 0.03em;
+  --text-h4--font-weight: 500;
+  --text-h5: 1.25rem;
+  --text-h5--line-height: 1.2;
+  --text-h5--letter-spacing: 0.03em;
+  --text-h5--font-weight: 500;
+  --text-h6: 1rem;
+  --text-h6--line-height: 1.2;
+  --text-h6--letter-spacing: 0.03em;
+  --text-h6--font-weight: 500;
+
+  /* Text/Body.16 and Text/Caption — line-height 1.5 */
+  --text-body: 1rem;
+  --text-body--line-height: 1.5;
+  --text-body--letter-spacing: 0.03em;
+  --text-body--font-weight: 400;
+  --text-caption: 0.875rem;
+  --text-caption--line-height: 1.5;
+  --text-caption--letter-spacing: 0.03em;
+  --text-caption--font-weight: 400;
+
+  /* Radius */
+  --radius-field: 12px; /* title button, inputs, images */
+  --radius-card: 16px; /* tools card */
+
+  /* Layout */
+  --container-site: 81rem; /* 1296px content width in the 1920 frame */
+  --breakpoint-wide: 90rem; /* 1440px: full-size title column */
 }
 
 html {
   scroll-behavior: smooth;
+  /* anchor targets clear the fixed header */
+  scroll-padding-top: 7rem;
 }
 
 body {
-  background: var(--bg);
-  color: var(--ink);
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
   font-feature-settings: "palt"; /* CJK proportional punctuation */
-  letter-spacing: 0.01em;
 }
 
 ::selection {
-  background: color-mix(in srgb, var(--accent) 22%, transparent);
+  background: var(--color-ink);
+  color: var(--color-paper);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  [data-aos] {
-    opacity: 1 !important;
-    transform: none !important;
-    transition: none !important;
+/* Hover fill shared by header / footer links: a black bar grows from the
+   left behind the label while the label turns white. */
+@utility link-fill {
+  position: relative;
+  isolation: isolate;
+  transition: color 0.3s;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 0;
+    z-index: -1;
+    background-color: var(--color-ink);
+    transition: width 0.3s;
+  }
+  &:hover {
+    color: var(--color-paper);
+  }
+  &:hover::after {
+    width: 100%;
   }
 }
 
-@keyframes fade-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }
 
-.animate-fade-in {
-  animation: fade-in 600ms cubic-bezier(0.215, 0.61, 0.355, 1) both;
+/* ------------------------------------------------------------------
+   Enter animations.
+
+   .enter-up fades a block up into place; --enter-delay staggers siblings
+   (class "[--enter-delay:120ms]").
+
+   - While the intro curtain is closed (html[data-intro]) everything waits,
+     so the first screen starts moving the moment the curtain opens.
+   - Inside (or on) [data-enter-on-view] it waits until the block scrolls
+     into view and components/enter-on-view.tsx adds data-entered.
+   - html[data-js] / html[data-intro] are set by the inline script in
+     app/layout.tsx, so without JavaScript nothing is ever held back.
+
+   fill-mode is "backwards" only: the start state holds during the wait and
+   the delay, then the animation lets go completely — no leftover stacking
+   context to sit on top of menus or break position: fixed descendants.
+   ------------------------------------------------------------------ */
+.enter-up {
+  animation: enter-up 700ms cubic-bezier(0.22, 1, 0.36, 1) var(--enter-delay, 0ms) backwards;
+}
+
+/* Flies in from the right and brakes hard — the works strip. */
+.enter-left {
+  animation: enter-left 900ms cubic-bezier(0.16, 1, 0.3, 1) var(--enter-delay, 0ms) backwards;
+}
+
+html[data-intro] :is(.enter-up, .enter-left),
+html[data-js] [data-enter-on-view]:not([data-entered]) :is(.enter-up, .enter-left),
+html[data-js] :is(.enter-up, .enter-left)[data-enter-on-view]:not([data-entered]) {
+  animation-play-state: paused;
+}
+
+@keyframes enter-left {
+  from {
+    opacity: 0;
+    translate: 70vw 0;
+  }
+  /* Visible almost at once: the point is to see it travel. */
+  25% {
+    opacity: 1;
+  }
+}
+
+@keyframes enter-up {
+  from {
+    opacity: 0;
+    translate: 0 24px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-fade-in {
+  .enter-up,
+  .enter-left {
     animation: none;
   }
 }
 
+/* ---- "Drag" cursor over the works strip (components/ui/drag-cursor.tsx) ---- */
+.drag-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 60;
+  pointer-events: none;
+  display: none;
+}
+
+.drag-cursor span {
+  display: grid;
+  place-items: center;
+  width: 84px;
+  height: 84px;
+  margin: -42px 0 0 -42px;
+  border-radius: 50%;
+  background: var(--color-ink);
+  color: var(--color-paper);
+  font-size: 0.875rem;
+  letter-spacing: 0.05em;
+  opacity: 0;
+  scale: 0.4;
+  transition:
+    opacity 200ms,
+    scale 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .drag-cursor {
+    display: block;
+  }
+  .drag-cursor-area,
+  .drag-cursor-area * {
+    cursor: none;
+  }
+  .drag-cursor[data-state="on"] span {
+    opacity: 1;
+    scale: 1;
+  }
+  .drag-cursor[data-state="down"] span {
+    opacity: 1;
+    scale: 0.8;
+  }
+}
+
+/* ---- Works slider scrollbar (Swiper) ---- */
+.work-list .swiper-scrollbar.swiper-scrollbar-horizontal {
+  position: static;
+  width: 100%;
+  height: 6px;
+  margin-top: 40px;
+  border-radius: 100px;
+  background: var(--color-ink-10);
+}
+
+.work-list .swiper-scrollbar-drag {
+  border-radius: 100px;
+  background: var(--color-ink);
+  cursor: grab;
+}
+
 /* ---- Prose (rendered markdown) ---- */
 .prose {
-  line-height: 2;
   font-size: 1.0625rem;
-  text-align: justify;
-  hyphens: auto;
+  line-height: 1.9;
+  letter-spacing: 0.03em;
+  overflow-wrap: break-word;
 }
 
 .prose > * + * {
@@ -86,20 +257,21 @@ body {
 
 .prose h2,
 .prose h3 {
-  font-weight: 700;
-  line-height: 1.5;
-  letter-spacing: 0.02em;
+  font-weight: 500;
+  line-height: 1.2;
 }
 
 .prose h2 {
-  font-size: 1.375rem;
+  font-size: var(--text-h3);
   margin-top: 2.4em;
   padding-top: 1.2em;
-  border-top: 1px solid var(--line);
+  /* Light rule: 2px black is reserved for page structure (header, list rows,
+     footer). Inside an article the heading itself carries the weight. */
+  border-top: 1px solid var(--color-ink-10);
 }
 
 .prose h3 {
-  font-size: 1.125rem;
+  font-size: var(--text-h4);
   margin-top: 2em;
 }
 
@@ -110,20 +282,26 @@ body {
 }
 
 .prose a {
-  color: var(--accent);
+  color: var(--color-ink);
   text-decoration: underline;
-  text-decoration-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  text-decoration-thickness: 1px;
   text-underline-offset: 4px;
-  transition: text-decoration-color 150ms ease;
+  transition: background-color 0.3s, color 0.3s;
 }
 
 .prose a:hover {
-  text-decoration-color: var(--accent);
+  background-color: var(--color-ink);
+  color: var(--color-paper);
+}
+
+.prose h2 a:hover,
+.prose h3 a:hover {
+  background-color: transparent;
+  color: inherit;
 }
 
 .prose strong {
   font-weight: 700;
-  color: var(--ink);
 }
 
 .prose ul,
@@ -140,12 +318,11 @@ body {
 }
 
 .prose del {
-  color: var(--ink-muted);
-  text-decoration-thickness: 1.5px;
+  color: var(--color-ink-muted);
 }
 
 .prose li::marker {
-  color: var(--ink-muted);
+  color: var(--color-ink-muted);
 }
 
 .prose li + li {
@@ -153,20 +330,17 @@ body {
 }
 
 .prose blockquote {
-  border-inline-start: 2px solid var(--accent);
+  border-inline-start: 2px solid var(--color-ink);
   padding-inline-start: 1.1em;
-  color: var(--ink-soft);
+  color: var(--color-ink-muted);
 }
 
 .prose hr {
   border: none;
-  text-align: center;
+  height: 1px;
   margin-block: 2.5em;
-}
-
-.prose hr::after {
-  content: "❧";
-  color: var(--ink-muted);
+  /* A step heavier than the h2 rule: an <hr> is a break the author chose. */
+  background: var(--color-ink-30);
 }
 
 /* Force images onto their own line so vertical margin actually opens space
@@ -176,39 +350,176 @@ body {
   display: block;
   margin-block: 1.6em;
   margin-inline: auto;
-  border-radius: 6px;
+  border-radius: var(--radius-field);
 }
 
 .prose code {
-  font-family: var(--font-mono), ui-monospace, monospace;
+  font-family: var(--font-mono);
   font-size: 0.85em;
+  letter-spacing: 0;
 }
 
 .prose :not(pre) > code {
-  background: var(--bg-surface);
-  border: 1px solid var(--line);
-  border-radius: 4px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-ink-10);
+  border-radius: 6px;
   padding: 0.1em 0.4em;
 }
 
 .prose pre {
-  border: 1px solid var(--line);
-  border-radius: 8px;
+  border: 1px solid var(--color-ink-10);
+  border-radius: var(--radius-field);
   overflow-x: auto;
   padding: 1.1em 1.3em;
   font-size: 0.85rem;
   line-height: 1.75;
 }
 
-/* ---- Shiki dual theme ---- */
+.prose table {
+  display: block;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 0.95em;
+}
+
+.prose th,
+.prose td {
+  border-bottom: 1px solid var(--color-ink-10);
+  padding: 0.5em 0.9em;
+  text-align: start;
+}
+
+.prose th {
+  border-bottom: 2px solid var(--color-ink);
+  font-weight: 500;
+}
+
+/* ---- Shiki (light theme only) ---- */
 .shiki,
 .shiki span {
   color: var(--shiki-light);
   background-color: var(--shiki-light-bg);
 }
 
-[data-theme="dark"] .shiki,
-[data-theme="dark"] .shiki span {
-  color: var(--shiki-dark);
-  background-color: var(--shiki-dark-bg);
+/* ------------------------------------------------------------------
+   Page curtain — the intro (components/page-curtain.tsx).
+
+   The black is not a filled box: it is the shadow of an empty "hole" in the
+   middle of the screen. Hole at 0 = all black;
+   growing the hole opens the page up from the centre of the text ring.
+   The duration mirrors REVEAL_MS in the component.
+   ------------------------------------------------------------------ */
+.page-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  color: var(--color-paper);
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.page-curtain-hole {
+  /* Pinned to the centre of the screen. It must not be a grid item: once the
+     hole outgrows the viewport its grid track grows with it and starts at the
+     top-left corner, which drags the hole's centre down and to the right. */
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  /* A circle, like the ring it opens from. 150vmax clears every corner of
+     any viewport (the diagonal is at most ~141vmax). */
+  width: 150vmax;
+  height: 150vmax;
+  border-radius: 50%;
+  box-shadow: 0 0 0 150vmax var(--color-ink);
+}
+
+.page-curtain-ring {
+  opacity: 0;
+  transform: scale(1.6);
+}
+
+.page-curtain[data-state="intro"],
+.page-curtain[data-state="reveal"] {
+  visibility: visible;
+}
+
+.page-curtain[data-state="intro"] {
+  pointer-events: auto;
+}
+
+.page-curtain[data-state="intro"] .page-curtain-hole {
+  width: 0;
+  height: 0;
+}
+
+.page-curtain[data-state="intro"] .page-curtain-ring {
+  opacity: 1;
+  transform: none;
+}
+
+/* Opening: the ring swells and fades while the hole grows through it. */
+.page-curtain[data-state="reveal"] .page-curtain-hole {
+  transition:
+    width 650ms cubic-bezier(0.65, 0, 0.35, 1),
+    height 650ms cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.page-curtain[data-state="reveal"] .page-curtain-ring {
+  transform: scale(2.4);
+  transition:
+    opacity 220ms,
+    transform 450ms cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.page-curtain:not([data-state="idle"]) svg {
+  animation: curtain-spin 2.4s linear infinite;
+}
+
+/* If the script never runs, the intro still clears itself. */
+.page-curtain[data-state="intro"] {
+  animation: curtain-failsafe 0.4s 6s forwards;
+}
+
+@keyframes curtain-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes curtain-failsafe {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-curtain {
+    display: none;
+  }
+}
+
+/* ------------------------------------------------------------------
+   Page transitions — only <main> fades; header, footer and background
+   stay where they are. html[data-nav] is set by page-curtain.tsx and
+   the durations mirror FADE_OUT_MS / FADE_IN_MS there.
+   ------------------------------------------------------------------ */
+html[data-nav="out"] main {
+  opacity: 0;
+  transition: opacity 150ms ease-in;
+}
+
+html[data-nav="in"] main {
+  animation: page-in 350ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    translate: 0 20px;
+  }
 }

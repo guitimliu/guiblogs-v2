@@ -74,10 +74,29 @@ function readingTimeMinutes(markdown: string): number {
   return Math.max(1, Math.round(cjkChars / 300 + latinWords / 200));
 }
 
+// Images inside articles: don't download them until the reader gets near,
+// and decode off the main thread. (Minimal hast walk — no extra dependency.)
+type HastNode = {
+  type: string;
+  tagName?: string;
+  properties?: Record<string, unknown>;
+  children?: HastNode[];
+};
+function rehypeLazyImages() {
+  const visit = (node: HastNode) => {
+    if (node.type === "element" && node.tagName === "img") {
+      node.properties = { loading: "lazy", decoding: "async", ...node.properties };
+    }
+    node.children?.forEach(visit);
+  };
+  return (tree: HastNode) => visit(tree);
+}
+
 const markdownOptions = {
   remarkPlugins: [remarkGfm],
   rehypePlugins: [
     rehypeSlug,
+    rehypeLazyImages,
     [rehypeAutolinkHeadings, { behavior: "wrap" }],
     [
       rehypeShiki,

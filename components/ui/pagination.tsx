@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Icon } from "@/components/ui/icon";
 
 function pageHref(page: number, basePath: string): string {
   return page === 1 ? `${basePath}/` : `${basePath}/page/${page}/`;
@@ -31,8 +32,10 @@ function getPageItems(
   return items;
 }
 
-const cellBase =
-  "flex h-9 min-w-9 items-center justify-center rounded-md px-2 text-sm transition-colors";
+// Same round, 1px-bordered button as the Tools card arrow.
+const cell =
+  "flex size-11 items-center justify-center rounded-full text-h6 lg:size-[52px] lg:text-h5";
+const link = `${cell} border border-ink transition-colors duration-300 hover:bg-ink hover:text-paper`;
 
 export function Pagination({
   current,
@@ -52,78 +55,39 @@ export function Pagination({
   return (
     <nav
       aria-label="分頁"
-      className="flex items-center justify-center gap-1 py-10 font-mono"
+      className="flex flex-wrap items-center justify-center gap-2 pt-16 lg:gap-3"
     >
       {prev !== null && (
-        <Link
-          href={pageHref(prev, basePath)}
-          aria-label="上一頁"
-          className={`${cellBase} text-muted hover:bg-surface hover:text-accent`}
-        >
-          <Chevron direction="left" />
+        <Link href={pageHref(prev, basePath)} aria-label="上一頁" className={link}>
+          <Icon name="chevron-left" />
         </Link>
       )}
 
       {items.map((item, i) =>
         item === "ellipsis" ? (
-          <span
-            key={`e-${i}`}
-            aria-hidden
-            className={`${cellBase} text-muted`}
-          >
+          <span key={`e-${i}`} aria-hidden className={`${cell} text-ink-30`}>
             …
           </span>
         ) : item === current ? (
           <span
             key={item}
             aria-current="page"
-            className={`${cellBase} bg-surface font-bold text-ink`}
+            className={`${cell} border border-ink bg-ink text-paper`}
           >
             {item}
           </span>
         ) : (
-          <Link
-            key={item}
-            href={pageHref(item, basePath)}
-            className={`${cellBase} text-muted hover:bg-surface hover:text-accent`}
-          >
+          <Link key={item} href={pageHref(item, basePath)} className={link}>
             {item}
           </Link>
         ),
       )}
 
       {next !== null && (
-        <Link
-          href={pageHref(next, basePath)}
-          aria-label="下一頁"
-          className={`${cellBase} text-muted hover:bg-surface hover:text-accent`}
-        >
-          <Chevron direction="right" />
+        <Link href={pageHref(next, basePath)} aria-label="下一頁" className={link}>
+          <Icon name="chevron-right" />
         </Link>
       )}
     </nav>
-  );
-}
-
-function Chevron({ direction }: { direction: "left" | "right" }) {
-  return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 0 24 24"
-      width="16"
-      height="16"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden
-    >
-      {direction === "left" ? (
-        <polyline points="15 18 9 12 15 6" />
-      ) : (
-        <polyline points="9 18 15 12 9 6" />
-      )}
-    </svg>
   );
 }

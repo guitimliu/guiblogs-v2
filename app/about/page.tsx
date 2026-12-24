@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { allPages } from "content-collections";
-import { Breadcrumbs } from "@/components/breadcrumbs";
 import { JsonLd } from "@/components/json-ld";
+import { PageShell } from "@/components/ui/page-shell";
 import {
   breadcrumbSchema,
   type Crumb,
@@ -27,20 +27,14 @@ export default function AboutPage() {
   ];
 
   return (
-    <article className="py-10">
+    <PageShell label="About" crumbs={parentCrumbs} heading={page.title}>
       <JsonLd
         data={jsonLdGraph(profilePageSchema(), breadcrumbSchema(schemaCrumbs))}
       />
-      <Breadcrumbs items={parentCrumbs} />
-      <h1 className="text-2xl font-bold" data-aos="fade-up">
-        {page.title}
-      </h1>
-      <div
-        className="prose mt-8"
-        data-aos="fade-up"
-        data-aos-delay="100"
+      <article
+        className="enter-up prose max-w-[760px] [--enter-delay:100ms]"
         dangerouslySetInnerHTML={{ __html: page.html }}
       />
-    </article>
+    </PageShell>
   );
 }

@@ -1,0 +1,131 @@
+"use client";
+
+import { Scrollbar } from "swiper/modules";
+import { Swiper, SwiperSlide } from "swiper/react";
+import "swiper/css";
+import "swiper/css/scrollbar";
+import { DragCursor } from "@/components/ui/drag-cursor";
+import { Icon } from "@/components/ui/icon";
+
+export type WorkItem = {
+  name: string;
+  role?: string;
+  image: string;
+  video?: string;
+  url?: string;
+};
+
+export type WorkGroup = { label: string; items: WorkItem[] };
+
+// The design masks every thumbnail with a different hand-drawn outline;
+// three organic radii cycled across slides give the same uneven rhythm.
+const SHAPES = [
+  "rounded-[42%_58%_55%_45%/55%_48%_52%_45%]",
+  "rounded-[55%_45%_48%_52%/48%_55%_45%_52%]",
+  "rounded-[48%_52%_42%_58%/52%_42%_58%_48%]",
+];
+
+/** Category switch shown next to the Works title. */
+export function WorkTabs({
+  groups,
+  active,
+  onChange,
+}: {
+  groups: WorkGroup[];
+  active: number;
+  onChange: (index: number) => void;
+}) {
+  return (
+    <ul className="flex gap-5 lg:flex-col lg:gap-3">
+      {groups.map((group, i) => (
+        <li key={group.label}>
+          <button
+            type="button"
+            aria-pressed={i === active}
+            onClick={() => onChange(i)}
+            className={`flex cursor-pointer items-center gap-1 whitespace-nowrap text-h5 transition-colors duration-300 lg:text-h4 ${
+              i === active ? "text-ink" : "text-ink-30 hover:text-ink-muted"
+            }`}
+          >
+            <Icon
+              name="arrow-right"
+              className={`size-6 lg:size-[30px] ${i === active ? "" : "text-ink-10"}`}
+            />
+            {group.label}
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Horizontal, draggable strip of works with a thin progress scrollbar. */
+export function WorkList({ list }: { list: WorkItem[] }) {
+  return (
+    <DragCursor>
+    <Swiper
+      className="work-list w-full"
+      slidesPerView="auto"
+      spaceBetween={24}
+      modules={[Scrollbar]}
+      scrollbar={{ draggable: true }}
+    >
+      {list.map((item, i) => (
+        <SwiperSlide key={item.name} className="!w-[257px] lg:!w-[416px]">
+          <figure
+            className="enter-left group relative flex flex-col items-center gap-5"
+            // One after the other; capped so slides far off-screen don't wait.
+            // The 200ms head start lets the black-to-grey reveal get going.
+            style={{ "--enter-delay": `${200 + Math.min(i, 5) * 70}ms` } as React.CSSProperties}
+          >
+            <div
+              className={`h-[172px] w-full overflow-hidden lg:h-[280px] ${SHAPES[i % SHAPES.length]}`}
+            >
+              {item.video ? (
+                <video
+                  src={item.video}
+                  poster={item.image}
+                  autoPlay
+                  muted
+                  loop
+                  playsInline
+                  preload="metadata"
+                  aria-hidden
+                  className="size-full object-cover transition-transform duration-300 group-hover:scale-110"
+                />
+              ) : (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={item.image}
+                  alt=""
+                  loading="lazy"
+                  className="size-full object-cover transition-transform duration-300 group-hover:scale-110"
+                />
+              )}
+            </div>
+            <figcaption className="flex flex-col items-center gap-2 text-center text-h5 lg:text-h4">
+              {item.url ? (
+                <a
+                  href={item.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="after:absolute after:inset-0 after:content-['']"
+                >
+                  {item.name}
+                </a>
+              ) : (
+                item.name
+              )}
+              {item.role && (
+                <span className="text-caption text-ink-muted lg:text-body">
+                  {item.role}
+                </span>
+              )}
+            </figcaption>
+          </figure>
+        </SwiperSlide>
+      ))}
+    </Swiper>
+    </DragCursor>
+  );
+}

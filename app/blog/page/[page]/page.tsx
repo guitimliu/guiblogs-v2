@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { Breadcrumbs } from "@/components/breadcrumbs";
 import { JsonLd } from "@/components/json-ld";
-import { Pagination } from "@/components/pagination";
-import { PostCard } from "@/components/post-card";
+import { BlogCardList, postToCard } from "@/components/ui/blog-card";
+import { PageShell } from "@/components/ui/page-shell";
+import { Pagination } from "@/components/ui/pagination";
 import { getPostsPage, getTotalPages } from "@/lib/posts";
 import {
   breadcrumbSchema,
@@ -49,20 +49,16 @@ export default async function BlogPagePage({
     { name: `第 ${current} 頁`, url: pageUrl },
   ];
   return (
-    <>
+    <PageShell label="Blog" labelHref="/blog/" crumbs={parentCrumbs}>
       <JsonLd
         data={jsonLdGraph(
           collectionPageSchema({ name: `Blog — 第 ${current} 頁`, url: pageUrl }),
           breadcrumbSchema(schemaCrumbs),
         )}
       />
-      <Breadcrumbs items={parentCrumbs} />
-      <div className="divide-y divide-line">
-        {getPostsPage(current).map((post, i) => (
-          <PostCard key={post.slug} post={post} index={i} />
-        ))}
-      </div>
+      <h1 className="sr-only">Blog — 第 {current} 頁</h1>
+      <BlogCardList list={getPostsPage(current).map(postToCard)} />
       <Pagination current={current} total={getTotalPages()} basePath={site.blogBasePath} />
-    </>
+    </PageShell>
   );
 }

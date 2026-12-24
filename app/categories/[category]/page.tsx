@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Breadcrumbs } from "@/components/breadcrumbs";
 import { JsonLd } from "@/components/json-ld";
-import { PostCard } from "@/components/post-card";
+import { BlogCardList, postToCard } from "@/components/ui/blog-card";
+import { PageShell } from "@/components/ui/page-shell";
 import { getAllCategories, getPostsByCategory } from "@/lib/posts";
 import {
   breadcrumbSchema,
@@ -50,22 +50,19 @@ export default async function CategoryPage({
   const schemaCrumbs: Crumb[] = [...parentCrumbs, { name, url }];
 
   return (
-    <div className="py-10">
+    <PageShell
+      label="Categories"
+      labelHref="/categories/"
+      crumbs={parentCrumbs}
+      heading={`${name}`}
+    >
       <JsonLd
         data={jsonLdGraph(
           collectionPageSchema({ name: `分類：${name}`, url }),
           breadcrumbSchema(schemaCrumbs),
         )}
       />
-      <Breadcrumbs items={parentCrumbs} />
-      <h1 className="text-2xl font-bold" data-aos="fade-up">
-        {name}
-      </h1>
-      <div className="mt-4 divide-y divide-line">
-        {posts.map((post, i) => (
-          <PostCard key={post.slug} post={post} index={i} />
-        ))}
-      </div>
-    </div>
+      <BlogCardList list={posts.map(postToCard)} />
+    </PageShell>
   );
 }

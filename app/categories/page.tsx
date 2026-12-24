@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { Breadcrumbs } from "@/components/breadcrumbs";
 import { JsonLd } from "@/components/json-ld";
+import { PageShell } from "@/components/ui/page-shell";
+import { Tag } from "@/components/ui/tag";
 import { getAllCategories } from "@/lib/posts";
 import {
   breadcrumbSchema,
@@ -24,33 +24,22 @@ const schemaCrumbs: Crumb[] = [
 
 export default function CategoriesPage() {
   return (
-    <div className="py-10">
+    <PageShell label="Categories" crumbs={parentCrumbs} heading="分類">
       <JsonLd
         data={jsonLdGraph(
           collectionPageSchema({ name: "分類", url: `${site.url}/categories/` }),
           breadcrumbSchema(schemaCrumbs),
         )}
       />
-      <Breadcrumbs items={parentCrumbs} />
-      <h1 className="text-2xl font-bold" data-aos="fade-up">
-        分類
-      </h1>
-      <ul
-        className="mt-6 space-y-3"
-        data-aos="fade-up"
-        data-aos-delay="100"
-      >
+      <ul className="enter-up flex flex-wrap gap-3 [--enter-delay:100ms]">
         {getAllCategories().map(({ name, count }) => (
           <li key={name}>
-            <Link
-              href={`/categories/${name}/`}
-              className="transition-colors hover:text-accent"
-            >
-              {name} <span className="text-sm text-muted">({count})</span>
-            </Link>
+            <Tag href={`/categories/${name}/`} count={count}>
+              {name}
+            </Tag>
           </li>
         ))}
       </ul>
-    </div>
+    </PageShell>
   );
 }

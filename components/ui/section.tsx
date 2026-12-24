@@ -1,0 +1,63 @@
+import type { ReactNode } from "react";
+import { TitleButton } from "@/components/ui/title-button";
+
+/** Page-width wrapper: 1296px in the 1920 frame, 90% below that. */
+export function Container({
+  children,
+  className = "",
+}: {
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <div className={`mx-auto w-[90%] max-w-site ${className}`}>{children}</div>
+  );
+}
+
+/**
+ * The layout every block shares: the vertical TitleButton in a narrow left
+ * column, content on the right. Stacks on mobile.
+ */
+export function Section({
+  id,
+  title,
+  titleHref,
+  aside,
+  children,
+  className = "",
+  enter = true,
+  enterContent = true,
+  enterLine,
+}: {
+  id?: string;
+  title: string;
+  titleHref?: string;
+  /** Extra controls shown under (desktop) or beside (mobile) the title. */
+  aside?: ReactNode;
+  children: ReactNode;
+  className?: string;
+  /** Fade the title and the content up, one after the other, on scroll. */
+  enter?: boolean;
+  /** Set false when the content brings its own enter animation. */
+  enterContent?: boolean;
+  /** Trigger line in % of the viewport height (see enter-on-view.tsx). */
+  enterLine?: number;
+}) {
+  return (
+    <section
+      id={id}
+      className={`flex flex-col gap-10 lg:flex-row lg:gap-6 ${className}`}
+      {...(enter ? { "data-enter-on-view": enterLine ? String(enterLine) : "" } : {})}
+    >
+      <div className="enter-up flex shrink-0 items-center justify-between gap-6 lg:w-[140px] lg:flex-col lg:items-start lg:justify-start lg:gap-10 wide:w-[196px] wide:pl-[62px]">
+        <TitleButton title={title} href={titleHref} />
+        {aside}
+      </div>
+      <div
+        className={`min-w-0 flex-1 lg:pt-10 ${enterContent ? "enter-up [--enter-delay:120ms]" : ""}`}
+      >
+        {children}
+      </div>
+    </section>
+  );
+}

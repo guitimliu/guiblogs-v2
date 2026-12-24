@@ -1,0 +1,147 @@
+"use client";
+
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useRef } from "react";
+import { CURTAIN_RING_PATHS } from "@/components/ui/curtain-ring-paths";
+
+// Keep these in step with the .page-curtain transitions in globals.css.
+const FADE_OUT_MS = 150;
+const FADE_IN_MS = 350;
+const REVEAL_MS = 650;
+const INTRO_MIN_MS = 700;
+const INTRO_MAX_MS = 2500;
+const NAV_TIMEOUT_MS = 3000;
+
+type CurtainState = "intro" | "idle" | "reveal";
+
+const trimSlash = (path: string) => path.replace(/\/+$/, "") || "/";
+
+/**
+ * Intro curtain + page transitions.
+ *
+ * - First visit: the black curtain with the spinning "GUI BLOG×" ring is
+ *   server-rendered already covering the page; once the fonts are in (at
+ *   least INTRO_MIN_MS, at most INTRO_MAX_MS) a round hole opens from the
+ *   centre of the ring and grows until the page is clear.
+ * - In-site navigation: quiet on purpose. Only <main> fades out, the route
+ *   changes, and the new <main> fades in; header, footer and background stay
+ *   put. Driven by html[data-nav], styled in globals.css.
+ *
+ * The state lives in a data attribute rather than React state: nothing else
+ * needs to re-render, and CSS does all the animating.
+ */
+export function PageCurtain() {
+  const el = useRef<HTMLDivElement>(null);
+  const pending = useRef(false);
+  const timers = useRef<number[]>([]);
+  const pathname = usePathname();
+  const router = useRouter();
+
+  const setState = (state: CurtainState) => {
+    if (el.current) el.current.dataset.state = state;
+  };
+  const later = (fn: () => void, ms: number) => {
+    timers.current.push(window.setTimeout(fn, ms));
+  };
+  const reveal = () => {
+    // Releases the paused enter animations (globals.css) with the curtain.
+    delete document.documentElement.dataset.intro;
+    setState("reveal");
+    later(() => setState("idle"), REVEAL_MS + 50);
+  };
+  const fadeIn = () => {
+    pending.current = false;
+    document.documentElement.dataset.nav = "in";
+    later(() => {
+      // A newer navigation may have started fading out in the meantime.
+      if (!pending.current) delete document.documentElement.dataset.nav;
+    }, FADE_IN_MS + 50);
+  };
+
+  // Intro: hold until the web fonts are ready so the text doesn't jump.
+  useEffect(() => {
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      reveal();
+    };
+    const minimum = new Promise((resolve) => later(() => resolve(null), INTRO_MIN_MS));
+    // The CJK @font-face rules arrive in a late, non-blocking stylesheet
+    // (see app/layout.tsx). document.fonts.ready only knows about fonts whose
+    // rules have been parsed, so wait for that stylesheet first, then give
+    // the browser two frames to start the downloads it now needs.
+    const cjk = document.querySelector<HTMLLinkElement>("link[data-cjk-font]");
+    const cjkCss =
+      !cjk || cjk.sheet
+        ? Promise.resolve()
+        : new Promise<void>((resolve) => {
+            cjk.addEventListener("load", () => resolve(), { once: true });
+            cjk.addEventListener("error", () => resolve(), { once: true });
+          });
+    const fonts = cjkCss
+      .then(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+      .then(() => document.fonts.ready);
+    Promise.all([fonts, minimum]).then(finish);
+    later(finish, INTRO_MAX_MS);
+    const pendingTimers = timers.current;
+    return () => pendingTimers.forEach((id) => window.clearTimeout(id));
+    // Runs once on mount.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // The new route has rendered: bring the content back.
+  useEffect(() => {
+    if (pending.current) fadeIn();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pathname]);
+
+  // Internal link clicks: fade the content out first, then navigate.
+  useEffect(() => {
+    const onClick = (event: MouseEvent) => {
+      if (event.defaultPrevented || event.button !== 0) return;
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (pending.current) return;
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+      const link = (event.target as Element | null)?.closest?.("a");
+      if (!link || !link.getAttribute("href")) return;
+      // data-no-transition opts a link out of the page fade.
+      if (link.hasAttribute("download") || link.hasAttribute("data-no-transition")) return;
+      if (link.target && link.target !== "_self") return;
+
+      const url = new URL(link.href, window.location.href);
+      if (url.origin !== window.location.origin) return;
+      // Same page (hash links such as /#works on the home page): no curtain.
+      if (trimSlash(url.pathname) === trimSlash(window.location.pathname)) return;
+      // Files such as /feed.xml are not routes; let the browser handle them.
+      if (/\.[a-z0-9]+$/i.test(url.pathname)) return;
+
+      // Next's <Link> skips its own navigation when the event is already
+      // prevented, so this listener (capture phase) takes over.
+      event.preventDefault();
+      pending.current = true;
+      document.documentElement.dataset.nav = "out";
+      later(() => router.push(url.pathname + url.search + url.hash), FADE_OUT_MS);
+      later(() => {
+        if (pending.current) fadeIn();
+      }, FADE_OUT_MS + NAV_TIMEOUT_MS);
+    };
+    document.addEventListener("click", onClick, true);
+    return () => document.removeEventListener("click", onClick, true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [router]);
+
+  return (
+    <div ref={el} aria-hidden className="page-curtain" data-state="intro">
+      <span className="page-curtain-hole" />
+      <div className="page-curtain-ring">
+        <svg viewBox="0 0 160 160" fill="currentColor" className="size-[120px] lg:size-[160px]">
+          {CURTAIN_RING_PATHS.map((d) => (
+            <path key={d.slice(0, 40)} d={d} />
+          ))}
+        </svg>
+      </div>
+    </div>
+  );
+}

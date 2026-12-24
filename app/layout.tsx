@@ -1,11 +1,18 @@
 import type { Metadata } from "next";
-import { IBM_Plex_Mono, Lora, Noto_Serif_TC } from "next/font/google";
+import {
+  Bricolage_Grotesque,
+  IBM_Plex_Mono,
+  Noto_Sans_TC,
+} from "next/font/google";
 import "./globals.css";
-import { AOSInit } from "@/components/aos-init";
+import { BackgroundBlobs } from "@/components/background-blobs";
+import { EnterOnView } from "@/components/enter-on-view";
 import { Footer } from "@/components/footer";
 import { GoogleAnalytics } from "@/components/google-analytics";
-import { Header } from "@/components/header";
+import { Header, type NavLink } from "@/components/header";
 import { JsonLd } from "@/components/json-ld";
+import { PageCurtain } from "@/components/page-curtain";
+import { getProfile } from "@/lib/data";
 import {
   jsonLdGraph,
   organizationSchema,
@@ -17,28 +24,29 @@ import { site } from "@/lib/site";
 
 const gaId = process.env.NEXT_PUBLIC_GA_ID;
 
-// Runs before paint to set data-theme from localStorage or system preference,
-// avoiding a flash of wrong theme on first load.
-const themeBootScript = `
-(function(){try{var s=localStorage.getItem('theme');var d=window.matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.dataset.theme=(s==='light'||s==='dark')?s:(d?'dark':'light');}catch(e){document.documentElement.dataset.theme='light';}})();
-`;
+// Runs before the first paint. data-js lets CSS hold back scroll-triggered
+// enter animations; data-intro holds everything while the curtain is closed.
+// Both clear themselves after 6s if the app bundle never takes over, so a
+// script failure can't leave the page invisible.
+const bootScript = `(function(){var r=document.documentElement;r.dataset.js="";if(!matchMedia("(prefers-reduced-motion: reduce)").matches)r.dataset.intro="";setTimeout(function(){delete r.dataset.intro;if(!window.__enterOnView)delete r.dataset.js},6000)})()`;
 
-const notoSerif = Noto_Serif_TC({
-  variable: "--font-body",
-  weight: ["400", "700"],
+// Latin glyphs come from Bricolage Grotesque; anything it lacks (CJK) falls
+// through to Noto Sans TC — the same pairing as the design file.
+const latin = Bricolage_Grotesque({
+  variable: "--font-latin",
   subsets: ["latin"],
   display: "swap",
 });
 
-const lora = Lora({
-  variable: "--font-display",
+const cjk = Noto_Sans_TC({
+  variable: "--font-cjk",
+  weight: ["400", "500", "700"],
   subsets: ["latin"],
-  style: ["normal", "italic"],
   display: "swap",
 });
 
-const plexMono = IBM_Plex_Mono({
-  variable: "--font-mono",
+const code = IBM_Plex_Mono({
+  variable: "--font-code",
   weight: ["400", "500"],
   subsets: ["latin"],
   display: "swap",
@@ -82,21 +90,21 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const socialLinks: NavLink[] = getProfile().links.map((link) => ({
+    label: link.label,
+    href: link.url,
+  }));
+
   return (
     <html
       lang="zh-TW"
       data-scroll-behavior="smooth"
+      // bootScript adds data-js / data-intro to <html> before hydration.
       suppressHydrationWarning
-      className={`${notoSerif.variable} ${lora.variable} ${plexMono.variable} h-full antialiased`}
+      className={`${latin.variable} ${cjk.variable} ${code.variable} h-full antialiased`}
     >
-      <head>
-        <script
-          // Must run synchronously before paint to prevent flash of wrong theme;
-          // next/script's beforeInteractive defers via the runtime queue.
-          dangerouslySetInnerHTML={{ __html: themeBootScript }}
-        />
-      </head>
-      <body className="flex min-h-full flex-col font-body">
+      <body className="flex min-h-full flex-col pt-[68px] lg:pt-[92px]">
+        <script dangerouslySetInnerHTML={{ __html: bootScript }} />
         <JsonLd
           data={jsonLdGraph(
             websiteSchema(),
@@ -104,10 +112,16 @@ export default function RootLayout({
             personSchema(),
           )}
         />
-        <AOSInit />
-        <Header />
-        <main className="mx-auto w-full max-w-3xl flex-1 px-5">{children}</main>
-        <Footer />
+        {/* Without JavaScript nothing would lift the curtain, so hide it. */}
+        <noscript>
+          <style>{".page-curtain{display:none}"}</style>
+        </noscript>
+        <PageCurtain />
+        <EnterOnView />
+        <BackgroundBlobs />
+        <Header socialLinks={socialLinks} />
+        <main className="flex-1">{children}</main>
+        <Footer socialLinks={socialLinks} />
         {gaId && <GoogleAnalytics gaId={gaId} />}
       </body>
     </html>

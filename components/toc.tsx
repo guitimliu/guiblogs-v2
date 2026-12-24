@@ -28,20 +28,18 @@ export function Toc({ entries }: { entries: TocEntry[] }) {
   return (
     <nav
       aria-label="目錄"
-      className="mb-10 rounded-md border border-line bg-surface px-5 py-4"
-      data-aos="fade-up"
-      data-aos-delay="50"
+      className="enter-up mb-10 rounded-field border border-ink bg-paper/60 px-5 py-4 [--enter-delay:100ms]"
     >
-      <p className="mb-2 font-mono text-xs tracking-widest text-muted">目錄</p>
-      <ul className="space-y-1 text-sm">
+      <p className="mb-3 text-h6">目錄</p>
+      <ul className="space-y-1.5 text-caption">
         {entries.map((entry) => (
           <li key={entry.id} className={entry.depth === 3 ? "pl-4" : ""}>
             <a
               href={`#${entry.id}`}
               className={
                 activeId === entry.id
-                  ? "text-accent"
-                  : "text-muted transition-colors hover:text-accent"
+                  ? "text-ink underline underline-offset-4"
+                  : "text-ink-muted transition-colors hover:text-ink"
               }
             >
               {entry.text}
