@@ -8,10 +8,10 @@ import { CURTAIN_RING_PATHS } from "@/components/ui/curtain-ring-paths";
 const FADE_OUT_MS = 150;
 const FADE_IN_MS = 350;
 const REVEAL_MS = 650;
-const TRAVEL_MS = 600;
-const TARGET_REVEAL_MS = 900;
-const INTRO_MIN_MS = 700;
-const INTRO_MAX_MS = 2500;
+const TRAVEL_MS = 450;
+const TARGET_REVEAL_MS = 750;
+const INTRO_MIN_MS = 500;
+const INTRO_MAX_MS = 1500;
 const NAV_TIMEOUT_MS = 3000;
 
 type CurtainState = "intro" | "travel" | "idle" | "reveal";
