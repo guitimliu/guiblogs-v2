@@ -24,11 +24,24 @@ import { site } from "@/lib/site";
 
 const gaId = process.env.NEXT_PUBLIC_GA_ID;
 
+// The Noto Sans TC @font-face rules (300+ of them, ~300 KB) are moved out of
+// the render-blocking CSS by scripts/defer-cjk-font-css.mjs after the build,
+// which also swaps the placeholder below for the file's content hash. The
+// boot script then inserts that stylesheet: script-inserted stylesheets don't
+// block the first paint. In dev the rules are still in next/font's own CSS.
+const CJK_CSS_PLACEHOLDER = "CJKHASH0";
+const cjkCssHref = `/_next/static/chunks/noto-sans-tc.${CJK_CSS_PLACEHOLDER}.css`;
+const deferCjkCss = process.env.NODE_ENV === "production";
+
 // Runs before the first paint. data-js lets CSS hold back scroll-triggered
 // enter animations; data-intro holds everything while the curtain is closed.
 // Both clear themselves after 6s if the app bundle never takes over, so a
 // script failure can't leave the page invisible.
-const bootScript = `(function(){var r=document.documentElement;r.dataset.js="";if(!matchMedia("(prefers-reduced-motion: reduce)").matches)r.dataset.intro="";setTimeout(function(){delete r.dataset.intro;if(!window.__enterOnView)delete r.dataset.js},6000)})()`;
+const bootScript = `(function(){var r=document.documentElement;r.dataset.js="";if(!matchMedia("(prefers-reduced-motion: reduce)").matches)r.dataset.intro="";setTimeout(function(){delete r.dataset.intro;if(!window.__enterOnView)delete r.dataset.js},6000)${
+  deferCjkCss
+    ? `;var l=document.createElement("link");l.rel="stylesheet";l.href="${cjkCssHref}";l.setAttribute("data-cjk-font","");document.head.appendChild(l)`
+    : ""
+}})()`;
 
 // Latin glyphs come from Bricolage Grotesque; anything it lacks (CJK) falls
 // through to Noto Sans TC — the same pairing as the design file.
@@ -115,6 +128,7 @@ export default function RootLayout({
         {/* Without JavaScript nothing would lift the curtain, so hide it. */}
         <noscript>
           <style>{".page-curtain{display:none}"}</style>
+          {deferCjkCss && <link rel="stylesheet" href={cjkCssHref} />}
         </noscript>
         <PageCurtain />
         <EnterOnView />
