@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build && node scripts/defer-cjk-font-css.mjs && node scripts/generate-markdown-twins.mjs",
-    "generate": "next build && node scripts/generate-markdown-twins.mjs",
+    "generate": "pnpm build",
     "new": "node scripts/new-post.mjs",
     "preview": "npx serve out",
     "lint": "eslint"
