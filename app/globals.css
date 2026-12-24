@@ -141,13 +141,23 @@ body {
    the delay, then the animation lets go completely — no leftover stacking
    context to sit on top of menus or break position: fixed descendants.
    ------------------------------------------------------------------ */
-.enter-up {
-  animation: enter-up 700ms cubic-bezier(0.22, 1, 0.36, 1) var(--enter-delay, 0ms) backwards;
+/* Pace for every enter animation, in one place. The curves ease out without
+   the steep start of an expo curve (which covers most of the distance in the
+   first fifth and reads as "too fast" however long the tail is), and
+   --enter-stagger stretches the per-block delays set in the markup. */
+:root {
+  --enter-stagger: 1.6;
 }
 
-/* Flies in from the right and brakes hard — the works strip. */
+.enter-up {
+  animation: enter-up 1100ms cubic-bezier(0.3, 0.7, 0.2, 1)
+    calc(var(--enter-delay, 0ms) * var(--enter-stagger)) backwards;
+}
+
+/* Flies in from the right and settles — the works strip. */
 .enter-left {
-  animation: enter-left 900ms cubic-bezier(0.16, 1, 0.3, 1) var(--enter-delay, 0ms) backwards;
+  animation: enter-left 1400ms cubic-bezier(0.25, 0.8, 0.25, 1)
+    calc(var(--enter-delay, 0ms) * var(--enter-stagger)) backwards;
 }
 
 html[data-intro] :is(.enter-up, .enter-left),
@@ -170,7 +180,7 @@ html[data-js] :is(.enter-up, .enter-left)[data-enter-on-view]:not([data-entered]
 @keyframes enter-up {
   from {
     opacity: 0;
-    translate: 0 24px;
+    translate: 0 32px;
   }
 }
 
@@ -426,8 +436,8 @@ html[data-js] :is(.enter-up, .enter-left)[data-enter-on-view]:not([data-entered]
      hole outgrows the viewport its grid track grows with it and starts at the
      top-left corner, which drags the hole's centre down and to the right. */
   position: absolute;
-  top: 50%;
-  left: 50%;
+  top: calc(50% + var(--curtain-y, 0px));
+  left: calc(50% + var(--curtain-x, 0px));
   translate: -50% -50%;
   /* A circle, like the ring it opens from. 150vmax clears every corner of
      any viewport (the diagonal is at most ~141vmax). */
@@ -437,23 +447,46 @@ html[data-js] :is(.enter-up, .enter-left)[data-enter-on-view]:not([data-entered]
   box-shadow: 0 0 0 150vmax var(--color-ink);
 }
 
+/* Opening from an off-centre target: the far corner can be a full diagonal
+   away, so the hole has to grow to twice that. */
+.page-curtain[data-origin="target"] .page-curtain-hole {
+  width: 300vmax;
+  height: 300vmax;
+}
+
 .page-curtain-ring {
   opacity: 0;
   transform: scale(1.6);
 }
 
 .page-curtain[data-state="intro"],
+.page-curtain[data-state="travel"],
 .page-curtain[data-state="reveal"] {
   visibility: visible;
 }
 
-.page-curtain[data-state="intro"] {
+.page-curtain[data-state="intro"],
+.page-curtain[data-state="travel"] {
   pointer-events: auto;
 }
 
-.page-curtain[data-state="intro"] .page-curtain-hole {
+.page-curtain[data-state="intro"] .page-curtain-hole,
+.page-curtain[data-state="travel"] .page-curtain-hole {
   width: 0;
   height: 0;
+}
+
+/* Home page: the ring flies to the text ring by the portrait and shrinks to
+   its size (--curtain-x/y/scale are measured in page-curtain.tsx; the
+   duration mirrors TRAVEL_MS). */
+.page-curtain[data-state="travel"] .page-curtain-ring {
+  opacity: 1;
+  transform: translate(var(--curtain-x), var(--curtain-y)) scale(var(--curtain-scale));
+  transition: transform 600ms cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+html[data-intro] .enter-up[data-curtain-early] {
+  animation-play-state: running;
 }
 
 .page-curtain[data-state="intro"] .page-curtain-ring {
@@ -473,6 +506,31 @@ html[data-js] :is(.enter-up, .enter-left)[data-enter-on-view]:not([data-entered]
   transition:
     opacity 220ms,
     transform 450ms cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+/* ...and then stays put and fades as the hole opens through it, handing over
+   to the page's own ring underneath. Mirrors TARGET_REVEAL_MS. */
+.page-curtain[data-origin="target"][data-state="reveal"] .page-curtain-hole {
+  transition-duration: 900ms;
+}
+
+.page-curtain[data-origin="target"][data-state="reveal"] .page-curtain-ring {
+  transform: translate(var(--curtain-x), var(--curtain-y)) scale(var(--curtain-scale));
+  transition: opacity 220ms;
+}
+
+/* The page's ring takes over the curtain ring's spin (150deg/s, see
+   curtain-spin) and coasts to a stop. `rotate` is separate from the
+   scroll-driven `transform` on the same SVG (scroll-ring.tsx), so the two
+   add up. The curve starts at slope 2: 2 × 150deg / 2s = 150deg/s. */
+[data-curtain-spin] > svg:first-child {
+  animation: ring-settle 2000ms cubic-bezier(0.2, 0.4, 0.3, 1) backwards;
+}
+
+@keyframes ring-settle {
+  from {
+    rotate: -150deg;
+  }
 }
 
 .page-curtain:not([data-state="idle"]) svg {

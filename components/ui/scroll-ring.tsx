@@ -7,7 +7,14 @@ import { RING_PATHS } from "@/components/ui/scroll-ring-paths";
  * The "ABOUT+" text ring around a down arrow. Turns clockwise while the page
  * scrolls down and counter-clockwise on the way back up.
  */
-export function ScrollRing({ className = "size-[108px]" }: { className?: string }) {
+export function ScrollRing({
+  className = "size-[108px]",
+  curtainTarget = false,
+}: {
+  className?: string;
+  /** The intro curtain's ring flies here and opens from it (page-curtain.tsx). */
+  curtainTarget?: boolean;
+}) {
   const ring = useRef<SVGSVGElement>(null);
 
   useEffect(() => {
@@ -31,7 +38,11 @@ export function ScrollRing({ className = "size-[108px]" }: { className?: string 
   }, []);
 
   return (
-    <div aria-hidden className={`relative text-ink ${className}`}>
+    <div
+      aria-hidden
+      data-curtain-target={curtainTarget ? "" : undefined}
+      className={`relative text-ink ${className}`}
+    >
       <svg
         ref={ring}
         viewBox="0 0 160 160"

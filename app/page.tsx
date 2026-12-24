@@ -61,7 +61,7 @@ export default function HomePage() {
             className="h-[282px] w-[263px] rounded-[40%_60%_56%_44%/46%_50%_50%_54%] object-cover lg:h-[448px] lg:w-[416px]"
           />
           <div className="absolute -bottom-[60px] -left-10 hidden lg:block">
-            <ScrollRing className="size-[160px]" />
+            <ScrollRing curtainTarget className="size-[160px]" />
           </div>
         </div>
 
@@ -69,7 +69,7 @@ export default function HomePage() {
           <div className="flex flex-col gap-5">
             <div className="enter-up flex flex-col items-center gap-8 [--enter-delay:120ms] lg:items-start">
               <h1 className="text-h2 lg:text-h1">{profile.name}</h1>
-              <ScrollRing className="size-[108px] lg:hidden" />
+              <ScrollRing curtainTarget className="size-[108px] lg:hidden" />
             </div>
             <ul className="enter-up [--enter-delay:220ms]">
               {experience.map((item) => (

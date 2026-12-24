@@ -8,11 +8,36 @@ import { CURTAIN_RING_PATHS } from "@/components/ui/curtain-ring-paths";
 const FADE_OUT_MS = 150;
 const FADE_IN_MS = 350;
 const REVEAL_MS = 650;
+const TRAVEL_MS = 600;
+const TARGET_REVEAL_MS = 900;
 const INTRO_MIN_MS = 700;
 const INTRO_MAX_MS = 2500;
 const NAV_TIMEOUT_MS = 3000;
 
-type CurtainState = "intro" | "idle" | "reveal";
+type CurtainState = "intro" | "travel" | "idle" | "reveal";
+
+/**
+ * Where a [data-curtain-target] will sit once its enter animation has
+ * finished: the paused animation still holds it at its starting offset, so
+ * take the ancestors' current `translate` back out of the measured box.
+ */
+function restingRect(target: HTMLElement) {
+  const rect = target.getBoundingClientRect();
+  let dx = 0;
+  let dy = 0;
+  for (let node: HTMLElement | null = target; node; node = node.parentElement) {
+    const translate = getComputedStyle(node).translate;
+    if (!translate || translate === "none") continue;
+    const [x = 0, y = 0] = translate.split(" ").map(parseFloat);
+    dx += x || 0;
+    dy += y || 0;
+  }
+  return {
+    x: rect.left + rect.width / 2 - dx,
+    y: rect.top + rect.height / 2 - dy,
+    size: rect.width,
+  };
+}
 
 const trimSlash = (path: string) => path.replace(/\/+$/, "") || "/";
 
@@ -23,6 +48,9 @@ const trimSlash = (path: string) => path.replace(/\/+$/, "") || "/";
  *   server-rendered already covering the page; once the fonts are in (at
  *   least INTRO_MIN_MS, at most INTRO_MAX_MS) a round hole opens from the
  *   centre of the ring and grows until the page is clear.
+ * - If the page has a visible [data-curtain-target] (the text ring by the
+ *   portrait on the home page), the curtain's ring first flies there, shrinks
+ *   to its size, and the hole opens from that spot instead.
  * - In-site navigation: quiet on purpose. Only <main> fades out, the route
  *   changes, and the new <main> fades in; header, footer and background stay
  *   put. Driven by html[data-nav], styled in globals.css.
@@ -43,11 +71,42 @@ export function PageCurtain() {
   const later = (fn: () => void, ms: number) => {
     timers.current.push(window.setTimeout(fn, ms));
   };
-  const reveal = () => {
+  const open = (ms: number) => {
     // Releases the paused enter animations (globals.css) with the curtain.
     delete document.documentElement.dataset.intro;
     setState("reveal");
-    later(() => setState("idle"), REVEAL_MS + 50);
+    later(() => setState("idle"), ms + 50);
+  };
+  const reveal = () => {
+    const curtain = el.current;
+    const ring = curtain?.querySelector<HTMLElement>(".page-curtain-ring");
+    const target = Array.from(
+      document.querySelectorAll<HTMLElement>("[data-curtain-target]"),
+    ).find((node) => node.getClientRects().length > 0);
+    if (!curtain || !ring || !target) return open(REVEAL_MS);
+
+    const to = restingRect(target);
+    const box = curtain.getBoundingClientRect();
+    const half = to.size / 2;
+    const onScreen =
+      to.x - half >= 0 && to.x + half <= box.width && to.y - half >= 0 && to.y + half <= box.height;
+    // Scrolled away from it (restored scroll position): open from the centre.
+    if (!onScreen) return open(REVEAL_MS);
+
+    curtain.style.setProperty("--curtain-x", `${to.x - (box.left + box.width / 2)}px`);
+    curtain.style.setProperty("--curtain-y", `${to.y - (box.top + box.height / 2)}px`);
+    // offsetWidth, not the bounding box: the spinning SVG inside would inflate it.
+    curtain.style.setProperty("--curtain-scale", String(to.size / ring.offsetWidth));
+    curtain.dataset.origin = "target";
+    // Let the block holding the target settle under the curtain while the
+    // ring is on its way, so the two rings line up when the hole opens.
+    target.closest<HTMLElement>(".enter-up")?.setAttribute("data-curtain-early", "");
+    setState("travel");
+    later(() => {
+      // The page's own ring picks up the spin and coasts to a stop.
+      target.setAttribute("data-curtain-spin", "");
+      open(TARGET_REVEAL_MS);
+    }, TRAVEL_MS);
   };
   const fadeIn = () => {
     pending.current = false;
