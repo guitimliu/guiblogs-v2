@@ -71,6 +71,14 @@ export default function HomePage() {
               <h1 className="text-h2 lg:text-h1">{profile.name}</h1>
               <ScrollRing curtainTarget className="size-[108px] lg:hidden" />
             </div>
+            {/* The self-introduction is not shown in this layout, but it stays
+                in the page for search engines, AI crawlers and screen
+                readers, which had it before the redesign. */}
+            <div className="sr-only">
+              {profile.bio.map((paragraph) => (
+                <p key={paragraph}>{paragraph}</p>
+              ))}
+            </div>
             <ul className="enter-up [--enter-delay:220ms]">
               {experience.map((item) => (
                 <ExperienceItem

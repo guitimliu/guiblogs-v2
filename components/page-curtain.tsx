@@ -13,6 +13,7 @@ const TARGET_REVEAL_MS = 750;
 const INTRO_MIN_MS = 500;
 const INTRO_MAX_MS = 1500;
 const NAV_TIMEOUT_MS = 3000;
+const SCROLL_AUTO_AFTER_MS = 1000;
 
 type CurtainState = "intro" | "travel" | "idle" | "reveal";
 
@@ -62,6 +63,7 @@ export function PageCurtain() {
   const el = useRef<HTMLDivElement>(null);
   const pending = useRef(false);
   const timers = useRef<number[]>([]);
+  const manualTimer = useRef(0);
   const pathname = usePathname();
   const router = useRouter();
 
@@ -147,6 +149,42 @@ export function PageCurtain() {
     return () => pendingTimers.forEach((id) => window.clearTimeout(id));
     // Runs once on mount.
     // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Scroll restoration: a reload always starts at the top (where the intro is
+  // designed to open), while Back/Forward inside the site still return to
+  // where the reader was.
+  //
+  // The browser decides from the setting stored on the history entry when the
+  // reload starts, so the entry is switched to "manual" as the document is
+  // being left (reload, close, leaving the site). In-site navigation never
+  // unloads the document, so there the setting stays "auto" and the browser
+  // restores positions as usual. The boot script in app/layout.tsx sets
+  // "manual" again at the start of each load; it is handed back once the
+  // load has settled.
+  useEffect(() => {
+    const manual = () => {
+      window.clearTimeout(manualTimer.current);
+      history.scrollRestoration = "manual";
+    };
+    const auto = () => {
+      window.clearTimeout(manualTimer.current);
+      manualTimer.current = window.setTimeout(() => {
+        history.scrollRestoration = "auto";
+      }, SCROLL_AUTO_AFTER_MS);
+    };
+    if (document.readyState === "complete") auto();
+    else window.addEventListener("load", auto, { once: true });
+    window.addEventListener("pageshow", auto);
+    window.addEventListener("beforeunload", manual);
+    window.addEventListener("pagehide", manual);
+    return () => {
+      window.clearTimeout(manualTimer.current);
+      window.removeEventListener("load", auto);
+      window.removeEventListener("pageshow", auto);
+      window.removeEventListener("beforeunload", manual);
+      window.removeEventListener("pagehide", manual);
+    };
   }, []);
 
   // The new route has rendered: bring the content back.

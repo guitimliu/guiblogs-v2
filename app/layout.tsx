@@ -37,7 +37,12 @@ const deferCjkCss = process.env.NODE_ENV === "production";
 // enter animations; data-intro holds everything while the curtain is closed.
 // Both clear themselves after 6s if the app bundle never takes over, so a
 // script failure can't leave the page invisible.
-const bootScript = `(function(){var r=document.documentElement;r.dataset.js="";if(!matchMedia("(prefers-reduced-motion: reduce)").matches)r.dataset.intro="";setTimeout(function(){delete r.dataset.intro;if(!window.__enterOnView)delete r.dataset.js},6000)${
+//
+// It also turns off the browser's scroll restoration and starts the page at
+// the top, where the intro is designed to open. Links to an anchor (/#works)
+// still land on it. page-curtain.tsx keeps the setting in step afterwards so
+// that Back/Forward inside the site keep their place.
+const bootScript = `(function(){var r=document.documentElement;try{history.scrollRestoration="manual"}catch(e){}if(!location.hash)scrollTo(0,0);r.dataset.js="";if(!matchMedia("(prefers-reduced-motion: reduce)").matches)r.dataset.intro="";setTimeout(function(){delete r.dataset.intro;if(!window.__enterOnView)delete r.dataset.js},6000)${
   deferCjkCss
     ? `;var l=document.createElement("link");l.rel="stylesheet";l.href="${cjkCssHref}";l.setAttribute("data-cjk-font","");document.head.appendChild(l)`
     : ""
