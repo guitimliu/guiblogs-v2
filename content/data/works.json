@@ -1,21 +1,35 @@
 [
   {
+    "title": "WebConf Taiwan 2026 ─ 官方網站",
+    "image": "/works/webconf.webp",
+    "role": "開發組志工",
+    "url": "https://webconf.tw/",
+    "featured": true
+  },
+  {
+    "title": "TECIF 2026 ─ 主視覺與官方網站",
+    "image": "/works/tecif.webp",
+    "role": "前端 + 後端開發",
+    "url": "https://blockstudio.tw/project/tecif",
+    "featured": true
+  },
+  {
     "title": "Jolin 蔡依林 ─ 官方網站",
-    "image": "/works/jolincai.jpg",
+    "image": "/works/jolincai.webp",
     "role": "後端開發",
     "url": "https://blockstudio.tw/project/jolin-officialweb",
     "featured": true
   },
   {
     "title": "臺史博海外史料看臺灣 ─ 官方網站暨資料庫",
-    "image": "/works/nmth.jpg",
+    "image": "/works/nmth.webp",
     "role": "資料庫系統前端開發",
     "url": "https://blockstudio.tw/project/nmth",
     "featured": true
   },
   {
     "title": "藝術銀行 ─ 官方網站暨會員系統",
-    "image": "/works/artbank.jpg",
+    "image": "/works/artbank.webp",
     "video": "https://img.guiblogs.com/works/artbank.mp4",
     "role": "前端 + 後端開發",
     "url": "https://blockstudio.tw/project/artbank",
@@ -23,49 +37,49 @@
   },
   {
     "title": "台東藝文平台 ─ 視覺識別&官方網站",
-    "image": "/works/cultureTaitung.jpg",
+    "image": "/works/cultureTaitung.webp",
     "role": "後端開發",
     "url": "https://blockstudio.tw/project/culture-taitung",
     "featured": true
   },
   {
     "title": "慢食臺東 ─ 官方網站",
-    "image": "/works/slowfoodtaitung.jpg",
+    "image": "/works/slowfoodtaitung.webp",
     "role": "後端開發",
     "url": "https://blockstudio.tw/project/slowfoodtaitung",
     "featured": true
   },
   {
     "title": "安妮新聞 ─ 官方網站",
-    "image": "/works/annetimes.jpg",
+    "image": "/works/annetimes.webp",
     "role": "後端開發",
     "url": "https://blockstudio.tw/project/theannetimes",
     "featured": true
   },
   {
     "title": "新埔市場高冷蔬菜",
-    "image": "/works/vegetableSite.jpg",
+    "image": "/works/vegetableSite.webp",
     "role": "WordPress 開發",
     "url": "https://vegetable.tw/",
     "featured": false
   },
   {
     "title": "Gui Site（個人作品集 v1）",
-    "image": "/works/guiSite.jpg",
+    "image": "/works/guiSite.webp",
     "role": "SCSS + Nuxt 3",
     "url": "https://guiliu.site/",
     "featured": false
   },
   {
     "title": "訂單查詢系統(A)",
-    "image": "/works/nicestoreOrderList.jpeg",
+    "image": "/works/nicestoreOrderList.webp",
     "role": "Bootstrap 5 + PHP",
     "url": "",
     "featured": false
   },
   {
     "title": "訂單查詢系統(B)",
-    "image": "/works/housefoodPayment.png",
+    "image": "/works/housefoodPayment.webp",
     "role": "CSS + PHP",
     "url": "",
     "featured": false

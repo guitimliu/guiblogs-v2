@@ -1,6 +1,8 @@
 import profileJson from "@/content/data/profile.json";
 import worksJson from "@/content/data/works.json";
 import teachingJson from "@/content/data/teaching.json";
+import skillsJson from "@/content/data/skills.json";
+import toolsJson from "@/content/data/tools.json";
 
 export type ProfileLink = {
   label: string;
@@ -50,4 +52,24 @@ export type TeachingItem = {
 
 export function getTeaching(): TeachingItem[] {
   return teachingJson as TeachingItem[];
+}
+
+export type SkillGroup = {
+  title: string;
+  icon: "star" | "build" | "target";
+  list: string[];
+};
+
+export function getSkills(): SkillGroup[] {
+  return skillsJson as SkillGroup[];
+}
+
+export type Tool = {
+  title: string;
+  desc: string;
+  url: string;
+};
+
+export function getTools(): Tool[] {
+  return toolsJson as Tool[];
 }

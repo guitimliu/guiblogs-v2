@@ -1,0 +1,34 @@
+[
+  {
+    "title": "前端技能",
+    "icon": "star",
+    "list": [
+      "使用 SCSS 手刻手機優先 RWD / AWD 版面。",
+      "Uno.css / Tailwind CSS / Bootstrap CSS 框架開發經驗。",
+      "Vite、Nuxt 以及搭配基礎 TypeScript 開發經驗。",
+      "具備使用 React 開發前台 Landing Page 與後台管理系統的實務經驗。",
+      "使用 asyncData 搭配 axios 與 Nuxt 3 useFetch 的 API 串接經驗。",
+      "各項套件使用經驗：Swiper、i18n、AOS、... 等。"
+    ]
+  },
+  {
+    "title": "後端技能",
+    "icon": "build",
+    "list": [
+      "使用 WordPress 搭配 PHP 客製化開發產品與接案。",
+      "利用 WordPress 開設 API 規格以利前端進行串接使用。",
+      "MySQL 基本 CRUD 邏輯撰寫與運用。"
+    ]
+  },
+  {
+    "title": "其他技能",
+    "icon": "target",
+    "list": [
+      "基本 Linux 操作與 Shell + Cron Job 腳本運用經驗。",
+      "使用 PM2 監聽 SSR 專案後運用 Nginx / Apache 進行反向代理。",
+      "無障礙網站開發與調整經驗，幫助專案取得無障礙認證標章。",
+      "使用 Hexo 架設技術部落格撰寫技術筆記與學習紀錄。",
+      "運用 Chat GPT 產生 Node.js 腳本生成 Hexo API 供本站 Blog 區塊串接。"
+    ]
+  }
+]
