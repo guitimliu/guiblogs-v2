@@ -9,9 +9,10 @@ import { Container, Section } from "@/components/ui/section";
 import { ToolCardList } from "@/components/ui/tool-card";
 import type { WorkGroup, WorkItem } from "@/components/ui/work-list";
 import {
+  getExperience,
+  getOtherExperience,
   getProfile,
   getSkills,
-  getTeaching,
   getTools,
   getWorks,
   type Work,
@@ -28,9 +29,14 @@ const toWorkItem = (work: Work): WorkItem => ({
   url: work.url || undefined,
 });
 
+// The 前端／後端／其他技能 lists are hidden for now. The data
+// (content/data/skills.json) and the markup stay; flip this to bring them back.
+const SHOW_SKILLS = false;
+
 export default function HomePage() {
   const profile = getProfile();
-  const teaching = getTeaching();
+  const experience = getExperience();
+  const otherExperience = getOtherExperience();
   const skills = getSkills();
   const tools = getTools();
   const works = getWorks();
@@ -38,7 +44,7 @@ export default function HomePage() {
 
   const workGroups: WorkGroup[] = [
     { label: "專案", items: works.filter((w) => w.featured).map(toWorkItem) },
-    { label: "小作品", items: works.filter((w) => !w.featured).map(toWorkItem) },
+    { label: "其他", items: works.filter((w) => !w.featured).map(toWorkItem) },
   ].filter((group) => group.items.length > 0);
 
   return (
@@ -65,34 +71,39 @@ export default function HomePage() {
               <h1 className="text-h2 lg:text-h1">{profile.name}</h1>
               <ScrollRing className="size-[108px] lg:hidden" />
             </div>
-            <div className="enter-up flex flex-col gap-3 text-body text-ink-muted [--enter-delay:220ms]">
-              {profile.bio.map((paragraph) => (
-                <p key={paragraph}>{paragraph}</p>
-              ))}
-            </div>
-            <ul className="enter-up [--enter-delay:320ms]">
-              <ExperienceItem title={profile.tagline} date={profile.location} />
-              {teaching.map((item) => (
+            <ul className="enter-up [--enter-delay:220ms]">
+              {experience.map((item) => (
                 <ExperienceItem
-                  key={item.title}
-                  title={`${item.type}・${item.role}`}
+                  key={`${item.company}-${item.period}`}
+                  title={item.company}
                   sub={item.title}
                   date={item.period}
-                  href={item.url}
                 />
               ))}
             </ul>
           </div>
 
-          {skills.map((group) => (
-            <ListGroup key={group.title} title={group.title}>
-              {group.list.map((text) => (
-                <SkillItem key={text} icon={group.icon}>
-                  {text}
-                </SkillItem>
-              ))}
-            </ListGroup>
-          ))}
+          <ListGroup title="其他經歷">
+            {otherExperience.map((item) => (
+              <ExperienceItem
+                key={`${item.company}-${item.period}`}
+                title={item.company}
+                sub={item.title}
+                date={item.period}
+              />
+            ))}
+          </ListGroup>
+
+          {SHOW_SKILLS &&
+            skills.map((group) => (
+              <ListGroup key={group.title} title={group.title}>
+                {group.list.map((text) => (
+                  <SkillItem key={text} icon={group.icon}>
+                    {text}
+                  </SkillItem>
+                ))}
+              </ListGroup>
+            ))}
         </div>
       </Container>
 

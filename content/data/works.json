@@ -57,6 +57,13 @@
     "featured": true
   },
   {
+    "title": "COSCUP 2026 ─ 同個 Email、兩種登入方式",
+    "image": "/works/coscup-2026.webp",
+    "role": "講者",
+    "url": "https://coscup.org/2026/session/MQX3V9/",
+    "featured": false
+  },
+  {
     "title": "新埔市場高冷蔬菜",
     "image": "/works/vegetableSite.webp",
     "role": "WordPress 開發",

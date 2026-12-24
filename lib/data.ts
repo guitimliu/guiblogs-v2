@@ -2,6 +2,8 @@ import profileJson from "@/content/data/profile.json";
 import worksJson from "@/content/data/works.json";
 import teachingJson from "@/content/data/teaching.json";
 import skillsJson from "@/content/data/skills.json";
+import experienceJson from "@/content/data/experience.json";
+import otherExperienceJson from "@/content/data/other-experience.json";
 import toolsJson from "@/content/data/tools.json";
 
 export type ProfileLink = {
@@ -72,4 +74,20 @@ export type Tool = {
 
 export function getTools(): Tool[] {
   return toolsJson as Tool[];
+}
+
+export type Experience = {
+  company: string;
+  title: string;
+  period: string;
+};
+
+/** Work and school history shown under the name on the home page. */
+export function getExperience(): Experience[] {
+  return experienceJson as Experience[];
+}
+
+/** Talks, community and volunteer roles; same shape as the work history. */
+export function getOtherExperience(): Experience[] {
+  return otherExperienceJson as Experience[];
 }
