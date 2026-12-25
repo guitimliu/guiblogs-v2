@@ -108,7 +108,8 @@ export function Header({ socialLinks }: { socialLinks: NavLink[] }) {
               // Arrives like the menu labels (the black bar passes over it),
               // as the next one in the row; alone on small screens, where
               // there are no labels before it.
-              className="intro-nav relative isolate block transition-opacity duration-300 [--i:0] hover:opacity-50 lg:[--i:3]"
+              // Hover is the menu labels' own: the black fill from the left.
+              className="link-fill intro-nav -m-1 block p-1 [--i:0] lg:[--i:3]"
             >
               <Icon name="search" className="size-[30px] lg:size-8" />
             </Link>
@@ -125,16 +126,16 @@ export function Header({ socialLinks }: { socialLinks: NavLink[] }) {
         </div>
       </header>
 
-      {/* Mobile menu */}
+      {/* Mobile menu: white on black, as in the design file. */}
       <div
         role="dialog"
         aria-modal="true"
         aria-label="選單"
-        className={`fixed inset-0 z-50 flex flex-col bg-paper px-3 transition-[opacity,visibility] duration-300 lg:hidden ${
+        className={`fixed inset-0 z-50 flex flex-col bg-ink px-3 text-paper transition-[opacity,visibility] duration-300 lg:hidden ${
           open ? "visible opacity-100" : "invisible opacity-0"
         }`}
       >
-        <div className="flex items-center justify-between border-b-2 border-ink pb-4 pt-4">
+        <div className="flex items-center justify-between border-b-2 border-paper pb-4 pt-4">
           <Link href="/" onClick={() => setOpen(false)} className="text-h3">
             {site.title}
           </Link>
@@ -162,7 +163,7 @@ export function Header({ socialLinks }: { socialLinks: NavLink[] }) {
             ))}
           </ul>
         </nav>
-        <ul className="flex flex-wrap items-center justify-center gap-x-10 gap-y-3 border-t-2 border-ink py-5">
+        <ul className="flex flex-wrap items-center justify-center gap-x-10 gap-y-3 border-t-2 border-paper py-5">
           {socialLinks.map((item) => (
             <li key={item.label}>
               <a
