@@ -16,6 +16,12 @@ const IMAGE_WAIT_MS = 500;
 // Gap between two rows of an .enter-each list, before --enter-stagger.
 // Keep in step with the 80ms in globals.css.
 const ROW_STEP_MS = 80;
+// The longest a row waits for the rows before it (before --enter-stagger):
+// past this, rows come in together, so content never lags a fast scroll.
+const ROW_WAIT_MAX_MS = 250;
+// A row takes less time to come in than a block (650ms in globals.css),
+// which is paced for something seen once, not for row after row.
+const ROW_FADE_MS = 400;
 
 /** A CSS time as written or as minified: "220ms", ".22s". */
 function toMs(value: string): number {
@@ -29,6 +35,9 @@ function toMs(value: string): number {
  * data-entered. While the intro curtain is still closed the CSS keeps
  * everything paused, so blocks already on screen start exactly when the
  * curtain opens.
+ *
+ * Fast scrolling: rows of a list queue up only so far (ROW_WAIT_MAX_MS), and
+ * whatever was scrolled past without playing is shown as it is.
  *
  * With data-enter-images the block first waits (at most IMAGE_WAIT_MS) for
  * its images to decode, so it doesn't fade in around empty frames.
@@ -80,6 +89,7 @@ export function EnterOnView() {
       // from globals.css, which would make a late row wait for nothing and
       // let a row that arrives a moment later overtake the ones before it.
       const now = clock();
+      const openedAt = new Map<Element, number>();
       arrived
         .filter((el) => el.parentElement?.classList.contains("enter-each"))
         .sort((a, b) =>
@@ -97,11 +107,33 @@ export function EnterOnView() {
           // Rows already on screen when the curtain opens wait for the
           // header, like the rest of the first screen (--intro-wait).
           const hold = origin === null ? toMs(styles.getPropertyValue("--intro-wait")) : 0;
-          const start = Math.max(now + base + hold, queues.get(list) ?? 0);
+          const earliest = now + base + hold;
+          // The limit counts from the first row of this arrival, so a list
+          // that opens with a wait keeps its steps after it.
+          const opened = openedAt.get(list) ?? earliest;
+          openedAt.set(list, opened);
+          const start = Math.min(
+            Math.max(earliest, queues.get(list) ?? 0),
+            Math.max(earliest, opened + ROW_WAIT_MAX_MS * stagger),
+          );
           queues.set(list, start + ROW_STEP_MS * stagger);
           row.style.animationDelay = `${Math.round(start - now)}ms`;
+          row.style.animationDuration = `${ROW_FADE_MS}ms`;
         });
       arrived.forEach(enter);
+      // Blocks and rows that were scrolled past before they could play (a
+      // fast scroll, a jump down the page, a restored scroll position; the
+      // observer reports none of these) are simply there: no animation
+      // left waiting for the reader to scroll back up.
+      if (arrived.length) {
+        blocks.forEach((block) => {
+          if (block.hasAttribute("data-entered")) return;
+          if (block.getBoundingClientRect().bottom > 0) return;
+          observers.forEach((observer) => observer.unobserve(block));
+          block.setAttribute("data-enter-skip", "");
+          block.setAttribute("data-entered", "");
+        });
+      }
     };
     // rootMargin pulls the bottom edge of the viewport up to the trigger line.
     // No threshold: a very tall block would never reach a visible ratio.

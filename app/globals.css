@@ -215,6 +215,12 @@ body {
     calc(var(--enter-delay, 0ms) * var(--enter-stagger) + var(--intro-wait, 0ms)) backwards;
 }
 
+/* Scrolled past before it could play (enter-on-view.tsx): shown as it is. */
+[data-enter-skip],
+[data-enter-skip] :is(.enter-up, .enter-left, .enter-turn, .enter-line) {
+  animation: none !important;
+}
+
 html[data-intro] :is(.enter-up, .enter-left, .enter-turn, .enter-line),
 html[data-js] [data-enter-on-view]:not([data-entered]) :is(.enter-up, .enter-left, .enter-turn, .enter-line),
 html[data-js] :is(.enter-up, .enter-left, .enter-turn, .enter-line)[data-enter-on-view]:not([data-entered]) {
