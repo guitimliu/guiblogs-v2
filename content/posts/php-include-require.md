@@ -7,7 +7,7 @@ tags:
   - require
 categories:
   - PHP
-cover: http://img.guiblogs.com/index_img/php-include-require.jpg
+cover: https://img.guiblogs.com/index_img/php-include-require.jpg
 draft: false
 ---
 

@@ -6,7 +6,7 @@ tags:
 categories:
   - Vue
   - JavaScript
-cover: http://img.guiblogs.com/index_img/vue-conditional.jpg
+cover: https://img.guiblogs.com/index_img/vue-conditional.jpg
 draft: false
 ---
 

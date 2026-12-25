@@ -5,7 +5,7 @@ tags:
   - JavaScript
 categories:
   - JavaScript
-cover: http://img.guiblogs.com/index_img/js-function.jpg
+cover: https://img.guiblogs.com/index_img/js-function.jpg
 draft: false
 ---
 

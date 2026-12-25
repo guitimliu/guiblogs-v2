@@ -5,7 +5,7 @@ tags:
   - Git
 categories:
   - Git
-cover: http://img.guiblogs.com/index_img/git-init.jpg
+cover: https://img.guiblogs.com/index_img/git-init.jpg
 draft: false
 ---
 

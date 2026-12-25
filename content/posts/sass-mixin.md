@@ -7,7 +7,7 @@ tags:
   - SCSS
 categories:
   - CSS
-cover: http://img.guiblogs.com/index_img/sass-mixin.jpg
+cover: https://img.guiblogs.com/index_img/sass-mixin.jpg
 draft: false
 ---
 

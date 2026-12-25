@@ -7,7 +7,7 @@ tags:
   - Arrow functions
 categories:
   - JavaScript
-cover: http://img.guiblogs.com/index_img/js-arrow-function.jpg
+cover: https://img.guiblogs.com/index_img/js-arrow-function.jpg
 draft: false
 ---
 

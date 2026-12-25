@@ -6,7 +6,7 @@ tags:
   - session
 categories:
   - 開發相關
-cover: http://img.guiblogs.com/index_img/cookie-session.jpg
+cover: https://img.guiblogs.com/index_img/cookie-session.jpg
 draft: false
 ---
 

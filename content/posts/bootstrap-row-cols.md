@@ -6,7 +6,7 @@ tags:
 categories:
   - CSS
   - Bootstrap
-cover: http://img.guiblogs.com/index_img/bootstrap-row-cols.jpg
+cover: https://img.guiblogs.com/index_img/bootstrap-row-cols.jpg
 draft: false
 ---
 

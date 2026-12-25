@@ -6,7 +6,7 @@ tags:
   - 上課心得
 categories:
   - 學習
-cover: http://img.guiblogs.com/index_img/hex-vue-training.jpg
+cover: https://img.guiblogs.com/index_img/hex-vue-training.jpg
 draft: false
 ---
 

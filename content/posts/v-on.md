@@ -6,7 +6,7 @@ tags:
 categories:
   - Vue
   - JavaScript
-cover: http://img.guiblogs.com/index_img/v-on.jpg
+cover: https://img.guiblogs.com/index_img/v-on.jpg
 draft: false
 ---
 

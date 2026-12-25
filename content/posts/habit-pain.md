@@ -5,7 +5,7 @@ tags:
   - 學習
 categories:
   - 學習
-cover: http://img.guiblogs.com/index_img/habit-pain.jpg
+cover: https://img.guiblogs.com/index_img/habit-pain.jpg
 draft: false
 ---
 

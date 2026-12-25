@@ -7,7 +7,7 @@ tags:
   - SCSS
 categories:
   - CSS
-cover: http://img.guiblogs.com/index_img/sass-import.jpg
+cover: https://img.guiblogs.com/index_img/sass-import.jpg
 draft: false
 ---
 

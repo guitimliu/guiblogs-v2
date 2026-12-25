@@ -6,7 +6,7 @@ tags:
   - str_split
 categories:
   - PHP
-cover: http://img.guiblogs.com/index_img/php-str-split.jpg
+cover: https://img.guiblogs.com/index_img/php-str-split.jpg
 draft: false
 ---
 

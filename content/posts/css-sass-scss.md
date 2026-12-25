@@ -37,7 +37,7 @@ CSS 在網頁上的需求愈來愈多，但是在愈寫愈多的情況下，預�
 
 下載完執行後可以看到以下畫面：
 
-![Prepros](http://img.guiblogs.com/css-sass-scss/prepros-home.jpg)
+![Prepros](https://img.guiblogs.com/css-sass-scss/prepros-home.jpg)
 
 此時我們將要編譯的專案目錄直接拖曳到 Prepros 內：
 
