@@ -97,7 +97,7 @@ export default async function PostPage({
   ];
 
   return (
-    <PageShell label="Blog" labelHref="/blog/" crumbs={parentCrumbs}>
+    <PageShell label="Blog" labelHref="/blog/" crumbs={schemaCrumbs}>
       <article className="max-w-[760px]">
         <JsonLd
           data={jsonLdGraph(

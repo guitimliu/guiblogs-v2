@@ -27,7 +27,7 @@ export default function AboutPage() {
   ];
 
   return (
-    <PageShell label="About" crumbs={parentCrumbs} heading={page.title}>
+    <PageShell label="About" crumbs={schemaCrumbs} heading={page.title}>
       <JsonLd
         data={jsonLdGraph(profilePageSchema(), breadcrumbSchema(schemaCrumbs))}
       />

@@ -53,7 +53,7 @@ export default async function CategoryPage({
     <PageShell
       label="Categories"
       labelHref="/categories/"
-      crumbs={parentCrumbs}
+      crumbs={schemaCrumbs}
       heading={`${name}`}
     >
       <JsonLd

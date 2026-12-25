@@ -25,7 +25,7 @@ const schemaCrumbs: Crumb[] = [
 
 export default function BlogIndexPage() {
   return (
-    <PageShell label="Blog" crumbs={parentCrumbs}>
+    <PageShell label="Blog" crumbs={schemaCrumbs}>
       <JsonLd
         data={jsonLdGraph(
           collectionPageSchema({ name: "Blog", url: `${site.url}/blog/` }),

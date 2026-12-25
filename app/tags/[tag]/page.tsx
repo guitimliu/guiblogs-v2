@@ -53,7 +53,7 @@ export default async function TagPage({
     <PageShell
       label="Tags"
       labelHref="/tags/"
-      crumbs={parentCrumbs}
+      crumbs={schemaCrumbs}
       heading={`#${name}`}
     >
       <JsonLd

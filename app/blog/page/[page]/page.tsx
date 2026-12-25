@@ -49,7 +49,7 @@ export default async function BlogPagePage({
     { name: `第 ${current} 頁`, url: pageUrl },
   ];
   return (
-    <PageShell label="Blog" labelHref="/blog/" crumbs={parentCrumbs}>
+    <PageShell label="Blog" labelHref="/blog/" crumbs={schemaCrumbs}>
       <JsonLd
         data={jsonLdGraph(
           collectionPageSchema({ name: `Blog — 第 ${current} 頁`, url: pageUrl }),

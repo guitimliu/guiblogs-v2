@@ -26,7 +26,7 @@ const schemaCrumbs: Crumb[] = [
 
 export default function ArchivesPage() {
   return (
-    <PageShell label="Archives" crumbs={parentCrumbs} heading="歸檔">
+    <PageShell label="Archives" crumbs={schemaCrumbs} heading="歸檔">
       <JsonLd
         data={jsonLdGraph(
           collectionPageSchema({ name: "歸檔", url: `${site.url}/archives/` }),

@@ -24,7 +24,7 @@ const schemaCrumbs: Crumb[] = [
 
 export default function TagsPage() {
   return (
-    <PageShell label="Tags" crumbs={parentCrumbs} heading="標籤">
+    <PageShell label="Tags" crumbs={schemaCrumbs} heading="標籤">
       <JsonLd
         data={jsonLdGraph(
           collectionPageSchema({ name: "標籤", url: `${site.url}/tags/` }),

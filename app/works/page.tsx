@@ -23,7 +23,7 @@ const schemaCrumbs: Crumb[] = [
 
 export default function WorksPage() {
   return (
-    <WorksIndex groups={getWorkGroups()} crumbs={parentCrumbs}>
+    <WorksIndex groups={getWorkGroups()} crumbs={schemaCrumbs}>
       <JsonLd
         data={jsonLdGraph(
           collectionPageSchema({ name: "Works", url: `${site.url}/works/` }),
