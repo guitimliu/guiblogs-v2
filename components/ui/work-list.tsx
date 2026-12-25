@@ -59,15 +59,16 @@ export function WorkTabs({
  *
  * How it arrives: "rewind" (the default, for the first time it is seen) —
  * the strip is already full, showing its last works, and runs back to the
- * first; "drop" (after a tab switch) — the works settle down from just
- * above, one after the other, without crossing the screen again.
+ * first; "rise" (after a tab switch) — the works come up a short way,
+ * one after the other, like everything else on the site, without crossing
+ * the screen again.
  */
 export function WorkList({
   list,
   entrance = "rewind",
 }: {
   list: WorkItem[];
-  entrance?: "rewind" | "drop";
+  entrance?: "rewind" | "rise";
 }) {
   return (
     <DragCursor>
@@ -88,7 +89,7 @@ export function WorkList({
         <SwiperSlide key={item.name} className="!w-[257px] lg:!w-[416px]">
           <figure
             className={`group relative flex flex-col items-center gap-5 ${
-              entrance === "drop" ? "enter-down" : ""
+              entrance === "rise" ? "enter-rise" : ""
             }`}
             // One after the other; capped so slides far off-screen don't wait.
             style={{ "--enter-delay": `${Math.min(i, 4) * 50}ms` } as React.CSSProperties}

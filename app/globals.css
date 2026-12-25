@@ -215,10 +215,11 @@ body {
     calc(var(--enter-delay, 0ms) * var(--enter-stagger) + var(--intro-wait, 0ms)) backwards;
 }
 
-/* Settles down from just above: the works strip after a tab switch, quieter
-   than travelling across the screen every time. */
-.enter-down {
-  animation: enter-down 500ms cubic-bezier(0.3, 0.7, 0.2, 1)
+/* A short rise, the same direction as .enter-up but smaller and quicker:
+   the works strip after a tab switch, quieter than travelling across the
+   screen every time. */
+.enter-rise {
+  animation: enter-rise 500ms cubic-bezier(0.3, 0.7, 0.2, 1)
     calc(var(--enter-delay, 0ms) * var(--enter-stagger)) backwards;
 }
 
@@ -233,13 +234,13 @@ body {
 
 /* Scrolled past before it could play (enter-on-view.tsx): shown as it is. */
 [data-enter-skip],
-[data-enter-skip] :is(.enter-up, .enter-left, .enter-turn, .enter-line, .enter-down, .enter-rewind) {
+[data-enter-skip] :is(.enter-up, .enter-left, .enter-turn, .enter-line, .enter-rise, .enter-rewind) {
   animation: none !important;
 }
 
-html[data-intro] :is(.enter-up, .enter-left, .enter-turn, .enter-line, .enter-down, .enter-rewind),
-html[data-js] [data-enter-on-view]:not([data-entered]) :is(.enter-up, .enter-left, .enter-turn, .enter-line, .enter-down, .enter-rewind),
-html[data-js] :is(.enter-up, .enter-left, .enter-turn, .enter-line, .enter-down, .enter-rewind)[data-enter-on-view]:not([data-entered]) {
+html[data-intro] :is(.enter-up, .enter-left, .enter-turn, .enter-line, .enter-rise, .enter-rewind),
+html[data-js] [data-enter-on-view]:not([data-entered]) :is(.enter-up, .enter-left, .enter-turn, .enter-line, .enter-rise, .enter-rewind),
+html[data-js] :is(.enter-up, .enter-left, .enter-turn, .enter-line, .enter-rise, .enter-rewind)[data-enter-on-view]:not([data-entered]) {
   animation-play-state: paused;
 }
 
@@ -267,10 +268,10 @@ html[data-js] :is(.enter-up, .enter-left, .enter-turn, .enter-line, .enter-down,
   }
 }
 
-@keyframes enter-down {
+@keyframes enter-rise {
   from {
     opacity: 0;
-    translate: 0 -20px;
+    translate: 0 20px;
   }
 }
 
@@ -282,7 +283,7 @@ html[data-js] :is(.enter-up, .enter-left, .enter-turn, .enter-line, .enter-down,
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .enter-down,
+  .enter-rise,
   .enter-rewind,
   .enter-up,
   .enter-left,

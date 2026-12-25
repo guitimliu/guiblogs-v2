@@ -47,7 +47,7 @@ export function WorksSection({ groups }: { groups: WorkGroup[] }) {
           <WorkList
             key={String(i === active)}
             list={group.items}
-            entrance={switched ? "drop" : "rewind"}
+            entrance={switched ? "rise" : "rewind"}
           />
         </div>
       ))}
