@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Comments } from "@/components/comments";
 import { JsonLd } from "@/components/json-ld";
-import { Toc } from "@/components/toc";
+import { Toc, TOC_LAYOUT } from "@/components/toc";
 import { PageShell } from "@/components/ui/page-shell";
 import { Tag } from "@/components/ui/tag";
 import { getProfile } from "@/lib/data";
@@ -99,7 +99,7 @@ export default async function PostPage({
 
   return (
     <PageShell label="Blog" labelHref="/blog/" crumbs={schemaCrumbs}>
-      <article className="max-w-[760px]">
+      <article className={post.toc.length > 0 ? TOC_LAYOUT : "max-w-[760px]"}>
         <JsonLd
           data={jsonLdGraph(
             blogPostingSchema(post),
@@ -117,6 +117,7 @@ export default async function PostPage({
           <h1
             className="text-h3 leading-snug lg:text-h1 lg:leading-snug"
             data-pagefind-meta={`type:${SEARCH_TYPES.post}`}
+            data-pagefind-filter={`type:${SEARCH_TYPES.post}`}
           >
             {post.title}
           </h1>

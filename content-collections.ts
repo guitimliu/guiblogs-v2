@@ -151,11 +151,12 @@ const pages = defineCollection({
   }),
   transform: async (document, context) => {
     const html = await compileMarkdown(context, document, markdownOptions);
-    const { content: _content, ...rest } = document;
+    const { content, ...rest } = document;
     return {
       ...rest,
       slug: document._meta.path,
       html,
+      toc: extractToc(content),
     };
   },
 });
