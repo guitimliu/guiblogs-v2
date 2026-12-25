@@ -64,10 +64,10 @@
     "featured": false
   },
   {
-    "title": "新埔市場高冷蔬菜",
-    "image": "/works/vegetableSite.webp",
-    "role": "WordPress 開發",
-    "url": "https://vegetable.tw/",
+    "title": "2021 iThome 鐵人賽 ─ 30 天利用 Hexo 打造技術部落格",
+    "image": "/works/ironman-2021.webp",
+    "role": "系列文作者・30 天完賽",
+    "url": "https://ithelp.ithome.com.tw/users/20139218/ironman/3910",
     "featured": false
   },
   {
@@ -75,20 +75,6 @@
     "image": "/works/guiSite.webp",
     "role": "SCSS + Nuxt 3",
     "url": "https://guiliu.site/",
-    "featured": false
-  },
-  {
-    "title": "訂單查詢系統(A)",
-    "image": "/works/nicestoreOrderList.webp",
-    "role": "Bootstrap 5 + PHP",
-    "url": "",
-    "featured": false
-  },
-  {
-    "title": "訂單查詢系統(B)",
-    "image": "/works/housefoodPayment.webp",
-    "role": "CSS + PHP",
-    "url": "",
     "featured": false
   }
 ]

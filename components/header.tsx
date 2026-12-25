@@ -11,7 +11,6 @@ export type NavLink = { label: string; href: string; external?: boolean };
 const mainMenu: NavLink[] = [
   { label: "Works", href: "/#works" },
   { label: "Blog", href: "/blog/" },
-  { label: "Tools", href: "/#tools" },
   { label: "About", href: "/about/" },
 ];
 
