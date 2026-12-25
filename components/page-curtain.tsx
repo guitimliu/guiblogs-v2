@@ -42,6 +42,12 @@ function restingRect(target: HTMLElement) {
 
 const trimSlash = (path: string) => path.replace(/\/+$/, "") || "/";
 
+/** The [data-curtain-target] that is actually displayed (one per breakpoint). */
+const visibleTarget = () =>
+  Array.from(document.querySelectorAll<HTMLElement>("[data-curtain-target]")).find(
+    (node) => node.getClientRects().length > 0,
+  );
+
 /**
  * Intro curtain + page transitions.
  *
@@ -54,7 +60,9 @@ const trimSlash = (path: string) => path.replace(/\/+$/, "") || "/";
  *   to its size, and the hole opens from that spot instead.
  * - In-site navigation: quiet on purpose. Only <main> fades out, the route
  *   changes, and the new <main> fades in; header, footer and background stay
- *   put. Driven by html[data-nav], styled in globals.css.
+ *   put. Driven by html[data-nav], styled in globals.css. Arriving on a page
+ *   with a [data-curtain-target], its ring spins and coasts to a stop exactly
+ *   as it does after the intro (same data-curtain-spin rule).
  *
  * The state lives in a data attribute rather than React state: nothing else
  * needs to re-render, and CSS does all the animating.
@@ -65,6 +73,7 @@ export function PageCurtain() {
   const timers = useRef<number[]>([]);
   const manualTimer = useRef(0);
   const pathname = usePathname();
+  const lastPath = useRef(pathname);
   const router = useRouter();
 
   const setState = (state: CurtainState) => {
@@ -82,9 +91,7 @@ export function PageCurtain() {
   const reveal = () => {
     const curtain = el.current;
     const ring = curtain?.querySelector<HTMLElement>(".page-curtain-ring");
-    const target = Array.from(
-      document.querySelectorAll<HTMLElement>("[data-curtain-target]"),
-    ).find((node) => node.getClientRects().length > 0);
+    const target = visibleTarget();
     if (!curtain || !ring || !target) return open(REVEAL_MS);
 
     const to = restingRect(target);
@@ -189,6 +196,14 @@ export function PageCurtain() {
 
   // The new route has rendered: bring the content back.
   useEffect(() => {
+    // Not on the first load: there the intro hands the spin over itself.
+    // Back/Forward land here too, without the fade.
+    if (lastPath.current !== pathname) {
+      lastPath.current = pathname;
+      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        visibleTarget()?.setAttribute("data-curtain-spin", "");
+      }
+    }
     if (pending.current) fadeIn();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname]);
