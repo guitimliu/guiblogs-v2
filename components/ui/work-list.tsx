@@ -17,14 +17,6 @@ export type WorkItem = {
 
 export type WorkGroup = { label: string; items: WorkItem[] };
 
-// The design masks every thumbnail with a different hand-drawn outline;
-// three organic radii cycled across slides give the same uneven rhythm.
-const SHAPES = [
-  "rounded-[42%_58%_55%_45%/55%_48%_52%_45%]",
-  "rounded-[55%_45%_48%_52%/48%_55%_45%_52%]",
-  "rounded-[48%_52%_42%_58%/52%_42%_58%_48%]",
-];
-
 /** Category switch shown next to the Works title. */
 export function WorkTabs({
   groups,
@@ -78,9 +70,10 @@ export function WorkList({ list }: { list: WorkItem[] }) {
             // The 200ms head start lets the black-to-grey reveal get going.
             style={{ "--enter-delay": `${200 + Math.min(i, 5) * 70}ms` } as React.CSSProperties}
           >
-            <div
-              className={`h-[172px] w-full overflow-hidden lg:h-[280px] ${SHAPES[i % SHAPES.length]}`}
-            >
+            {/* A plain rounded rectangle so the whole thumbnail shows. Most
+                thumbnails are between 16:9 and 2:1; 1.9:1 keeps the wide,
+                text-heavy ones uncropped. */}
+            <div className="aspect-[1.9/1] w-full overflow-hidden rounded-field">
               {item.video ? (
                 <video
                   src={item.video}

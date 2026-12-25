@@ -68,7 +68,7 @@ export default function HomePage() {
         <div className="flex w-full flex-col gap-20 lg:w-[636px] lg:shrink lg:gap-[160px]">
           <div className="flex flex-col gap-5">
             <div className="enter-up flex flex-col items-center gap-8 [--enter-delay:120ms] lg:items-start">
-              <h1 className="text-h2 lg:text-h1">{profile.name}</h1>
+              <h1 className="text-h2 lg:text-h1">{profile.name} 桂</h1>
               <ScrollRing curtainTarget className="size-[108px] lg:hidden" />
             </div>
             {/* The self-introduction is not shown in this layout, but it stays
