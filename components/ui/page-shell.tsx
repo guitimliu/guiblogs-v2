@@ -13,6 +13,7 @@ export function PageShell({
   crumbs,
   heading,
   aside,
+  contentDelay,
   children,
 }: {
   /** Text inside the TitleButton, e.g. "Blog". */
@@ -24,10 +25,18 @@ export function PageShell({
   /** Extra controls next to the TitleButton (see Section). */
   aside?: ReactNode;
   children: ReactNode;
+  /** Hold the content column back, e.g. until the aside has come in (ms). */
+  contentDelay?: number;
 }) {
   return (
     <Container className="pb-20 pt-10 lg:pb-[160px] lg:pt-[72px]">
-      <Section title={label} titleHref={labelHref} aside={aside} enter={false}>
+      <Section
+        title={label}
+        titleHref={labelHref}
+        aside={aside}
+        enter={false}
+        enterContentDelay={contentDelay}
+      >
         <Breadcrumbs items={crumbs} />
         {heading && (
           <h1 className="enter-up mb-10 text-h2 lg:mb-14 lg:text-h1">

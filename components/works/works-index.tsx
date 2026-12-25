@@ -6,6 +6,10 @@ import { WorkCardList } from "@/components/ui/work-card";
 import { WorkTabs, type WorkGroup } from "@/components/ui/work-list";
 import type { Crumb } from "@/lib/schema";
 
+// The tabs start 280ms after the title and 80ms apart (WorkTabs); the content
+// column and its first cards wait until the last one is on its way.
+const CARDS_AFTER_TABS_MS = 440;
+
 /**
  * The Works page: category tabs under the title, one group of cards showing.
  *
@@ -24,6 +28,9 @@ export function WorksIndex({
   children?: ReactNode;
 }) {
   const [active, setActive] = useState(0);
+  // Opening the page: the title, then the tabs under it, then the cards.
+  // After a tab switch the cards come in right away.
+  const [lead, setLead] = useState(CARDS_AFTER_TABS_MS);
 
   return (
     <PageShell
@@ -31,15 +38,23 @@ export function WorksIndex({
       crumbs={crumbs}
       aside={
         groups.length > 1 && (
-          <WorkTabs groups={groups} active={active} onChange={setActive} />
+          <WorkTabs
+            groups={groups}
+            active={active}
+            onChange={(index) => {
+              setActive(index);
+              setLead(0);
+            }}
+          />
         )
       }
+      contentDelay={CARDS_AFTER_TABS_MS}
     >
       {children}
       {groups.map((group, i) => (
         <section key={group.label} hidden={i !== active}>
           <h2 className="sr-only">{group.label}</h2>
-          <WorkCardList list={group.items} />
+          <WorkCardList list={group.items} lead={lead} />
         </section>
       ))}
     </PageShell>

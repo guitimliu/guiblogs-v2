@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { TitleButton } from "@/components/ui/title-button";
 
 /** Page-width wrapper: 1296px in the 1920 frame, 90% below that. */
@@ -27,6 +27,7 @@ export function Section({
   className = "",
   enter = true,
   enterContent = true,
+  enterContentDelay = 120,
   enterLine,
 }: {
   id?: string;
@@ -40,6 +41,8 @@ export function Section({
   enter?: boolean;
   /** Set false when the content brings its own enter animation. */
   enterContent?: boolean;
+  /** How long the content waits after the title, in ms (before --enter-stagger). */
+  enterContentDelay?: number;
   /** Trigger line in % of the viewport height (see enter-on-view.tsx). */
   enterLine?: number;
 }) {
@@ -54,7 +57,12 @@ export function Section({
         {aside}
       </div>
       <div
-        className={`min-w-0 flex-1 lg:pt-10 ${enterContent ? "enter-up [--enter-delay:120ms]" : ""}`}
+        className={`min-w-0 flex-1 lg:pt-10 ${enterContent ? "enter-up" : ""}`}
+        style={
+          enterContent
+            ? ({ "--enter-delay": `${enterContentDelay}ms` } as CSSProperties)
+            : undefined
+        }
       >
         {children}
       </div>
