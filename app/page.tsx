@@ -4,6 +4,7 @@ import { RevealBlock } from "@/components/home/reveal-block";
 import { WorksSection } from "@/components/home/works-section";
 import { BlogCardList, postToCard } from "@/components/ui/blog-card";
 import { ExperienceItem, ListGroup, SkillItem } from "@/components/ui/list";
+import { CursorLabel } from "@/components/ui/cursor-label";
 import { ScrollRing } from "@/components/ui/scroll-ring";
 import { Container, Section } from "@/components/ui/section";
 import { ToolCardList } from "@/components/ui/tool-card";
@@ -37,15 +38,23 @@ export default function HomePage() {
       {/* Intro: the portrait stays put on desktop while the lists scroll by */}
       <Container className="flex flex-col items-center gap-12 pb-20 pt-12 lg:flex-row lg:items-start lg:justify-center lg:gap-[134px] lg:pb-[144px] lg:pt-[133px]">
         <div className="enter-up relative shrink-0 lg:sticky lg:top-[225px]">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={profile.avatar}
-            alt={profile.name}
-            width={416}
-            height={448}
-            data-curtain-follow
-            className="h-[282px] w-[263px] rounded-[40%_60%_56%_44%/46%_50%_50%_54%] object-cover lg:h-[448px] lg:w-[416px]"
-          />
+          {/* The portrait leads to the About page; over it the pointer
+              becomes an "About" label. */}
+          <CursorLabel label="About">
+            <Link href="/about/" draggable={false} className="block">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={profile.avatar}
+                alt={`關於${profile.name}`}
+                width={416}
+                height={448}
+                data-curtain-follow
+                // No ghost image following the mouse when it is pressed and moved.
+                draggable={false}
+                className="h-[282px] w-[263px] rounded-[40%_60%_56%_44%/46%_50%_50%_54%] object-cover lg:h-[448px] lg:w-[416px]"
+              />
+            </Link>
+          </CursorLabel>
           <div className="absolute -bottom-[60px] -left-10 hidden lg:block">
             <ScrollRing curtainTarget className="size-[160px]" />
           </div>
@@ -108,7 +117,7 @@ export default function HomePage() {
           {/* The cards and the link each come in as they scroll into view,
               so the content column doesn't fade up as a whole on top. */}
           <Section id="blog" title="Blog" titleHref="/blog/" enterContent={false}>
-            <BlogCardList list={posts.map(postToCard)} />
+            <BlogCardList list={posts.map(postToCard)} cursorLabel="Read" />
             <p data-enter-on-view className="enter-up mt-10 text-right lg:mt-16">
               <Link href="/blog/" className="link-fill px-0.5 text-h5">
                 所有文章 →

@@ -4,7 +4,7 @@ import { Scrollbar } from "swiper/modules";
 import { Swiper, SwiperSlide } from "swiper/react";
 import "swiper/css";
 import "swiper/css/scrollbar";
-import { DragCursor } from "@/components/ui/drag-cursor";
+import { CursorLabel } from "@/components/ui/cursor-label";
 import { Icon } from "@/components/ui/icon";
 import { LazyVideo } from "@/components/ui/lazy-video";
 
@@ -71,7 +71,7 @@ export function WorkList({
   entrance?: "rewind" | "rise";
 }) {
   return (
-    <DragCursor>
+    <CursorLabel label="Drag">
     <Swiper
       className="work-list w-full"
       slidesPerView="auto"
@@ -88,6 +88,9 @@ export function WorkList({
       {list.map((item, i) => (
         <SwiperSlide key={item.name} className="!w-[257px] lg:!w-[416px]">
           <figure
+            // Over a slide that opens a site the cursor says "View"; it goes
+            // back to "Drag" while the strip is being dragged.
+            data-cursor-label={item.url ? "View" : undefined}
             className={`group relative flex flex-col items-center gap-5 ${
               entrance === "rise" ? "enter-rise" : ""
             }`}
@@ -137,6 +140,6 @@ export function WorkList({
         </SwiperSlide>
       ))}
     </Swiper>
-    </DragCursor>
+    </CursorLabel>
   );
 }

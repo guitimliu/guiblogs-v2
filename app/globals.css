@@ -435,8 +435,8 @@ html[data-intro] .intro-nav::before {
   }
 }
 
-/* ---- "Drag" cursor over the works strip (components/ui/drag-cursor.tsx) ---- */
-.drag-cursor {
+/* ---- Round label in place of the pointer (components/ui/cursor-label.tsx) ---- */
+.cursor-label {
   position: fixed;
   top: 0;
   left: 0;
@@ -445,7 +445,7 @@ html[data-intro] .intro-nav::before {
   display: none;
 }
 
-.drag-cursor span {
+.cursor-label span {
   display: grid;
   place-items: center;
   width: 84px;
@@ -464,18 +464,18 @@ html[data-intro] .intro-nav::before {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .drag-cursor {
+  .cursor-label {
     display: block;
   }
-  .drag-cursor-area,
-  .drag-cursor-area * {
+  .cursor-label-area,
+  .cursor-label-area * {
     cursor: none;
   }
-  .drag-cursor[data-state="on"] span {
+  .cursor-label[data-state="on"] span {
     opacity: 1;
     scale: 1;
   }
-  .drag-cursor[data-state="down"] span {
+  .cursor-label[data-state="down"] span {
     opacity: 1;
     scale: 0.8;
   }

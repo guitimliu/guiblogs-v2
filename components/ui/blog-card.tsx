@@ -1,3 +1,4 @@
+import { CursorLabel } from "@/components/ui/cursor-label";
 import Link from "next/link";
 import { GradientBlob, blobVariantFor } from "@/components/ui/gradient-blob";
 import { formatDate } from "@/lib/format";
@@ -80,7 +81,15 @@ export function BlogCard({ data }: { data: BlogCardData }) {
  * Two staggered columns on desktop (the right one sits 60px lower), a single
  * column on mobile. Cards keep reading order: left, right, left, right…
  */
-export function BlogCardList({ list }: { list: BlogCardData[] }) {
+export function BlogCardList({
+  list,
+  cursorLabel,
+}: {
+  list: BlogCardData[];
+  /** Over a card the mouse pointer becomes a round label with this word
+      (the home page uses it; the list pages keep the plain pointer). */
+  cursorLabel?: string;
+}) {
   return (
     <div className="grid grid-cols-1 gap-10 lg:grid-cols-2 lg:gap-x-6 lg:gap-y-6 lg:pb-[60px]">
       {list.map((item, i) => (
@@ -95,7 +104,13 @@ export function BlogCardList({ list }: { list: BlogCardData[] }) {
             data-enter-images
             className={`enter-up ${i % 2 === 1 ? "lg:[--enter-delay:120ms]" : ""}`}
           >
-            <BlogCard data={item} />
+            {cursorLabel ? (
+              <CursorLabel label={cursorLabel}>
+                <BlogCard data={item} />
+              </CursorLabel>
+            ) : (
+              <BlogCard data={item} />
+            )}
           </div>
         </div>
       ))}
