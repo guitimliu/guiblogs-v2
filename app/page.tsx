@@ -43,6 +43,7 @@ export default function HomePage() {
             alt={profile.name}
             width={416}
             height={448}
+            data-curtain-follow
             className="h-[282px] w-[263px] rounded-[40%_60%_56%_44%/46%_50%_50%_54%] object-cover lg:h-[448px] lg:w-[416px]"
           />
           <div className="absolute -bottom-[60px] -left-10 hidden lg:block">

@@ -42,6 +42,18 @@ function restingRect(target: HTMLElement) {
 
 const trimSlash = (path: string) => path.replace(/\/+$/, "") || "/";
 
+/**
+ * The moment the page takes over from the curtain: the target ring spins and
+ * coasts to a stop, and anything marked [data-curtain-follow] (the portrait)
+ * plays its own settle alongside. Both are CSS, see globals.css.
+ */
+const handOver = (target: HTMLElement) => {
+  target.setAttribute("data-curtain-spin", "");
+  document
+    .querySelectorAll("[data-curtain-follow]")
+    .forEach((node) => node.setAttribute("data-curtain-go", ""));
+};
+
 /** The [data-curtain-target] that is actually displayed (one per breakpoint). */
 const visibleTarget = () =>
   Array.from(document.querySelectorAll<HTMLElement>("[data-curtain-target]")).find(
@@ -113,7 +125,7 @@ export function PageCurtain() {
     setState("travel");
     later(() => {
       // The page's own ring picks up the spin and coasts to a stop.
-      target.setAttribute("data-curtain-spin", "");
+      handOver(target);
       open(TARGET_REVEAL_MS);
     }, TRAVEL_MS);
   };
@@ -201,7 +213,8 @@ export function PageCurtain() {
     if (lastPath.current !== pathname) {
       lastPath.current = pathname;
       if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        visibleTarget()?.setAttribute("data-curtain-spin", "");
+        const target = visibleTarget();
+        if (target) handOver(target);
       }
     }
     if (pending.current) fadeIn();

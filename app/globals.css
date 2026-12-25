@@ -533,6 +533,20 @@ html[data-intro] .enter-up[data-curtain-early] {
   }
 }
 
+/* The portrait next to the ring ([data-curtain-follow]) starts as a slightly
+   smaller circle, like the hole and the ring, and relaxes into its own shape
+   on the same clock as ring-settle, so the two come to rest together. */
+[data-curtain-go] {
+  animation: portrait-settle 2000ms cubic-bezier(0.2, 0.4, 0.3, 1) backwards;
+}
+
+@keyframes portrait-settle {
+  from {
+    border-radius: 50%;
+    scale: 0.94;
+  }
+}
+
 .page-curtain:not([data-state="idle"]) svg {
   animation: curtain-spin 2.4s linear infinite;
 }
