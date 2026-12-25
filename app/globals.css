@@ -841,3 +841,10 @@ html[data-nav="in"] main {
     translate: 0 20px;
   }
 }
+
+/* A search page opened with a keyword, before hydration: keep a screenful
+   for the results (see the boot script in app/layout.tsx and
+   components/search/site-search.tsx, which takes over with min-h-svh). */
+html[data-search-query] .site-search {
+  min-height: 100svh;
+}

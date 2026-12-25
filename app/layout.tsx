@@ -42,7 +42,11 @@ const deferCjkCss = process.env.NODE_ENV === "production";
 // the top, where the intro is designed to open. Links to an anchor (/#works)
 // still land on it. page-curtain.tsx keeps the setting in step afterwards so
 // that Back/Forward inside the site keep their place.
-const bootScript = `(function(){var r=document.documentElement;try{history.scrollRestoration="manual"}catch(e){}if(!location.hash)scrollTo(0,0);r.dataset.js="";if(!matchMedia("(prefers-reduced-motion: reduce)").matches)r.dataset.intro="";setTimeout(function(){delete r.dataset.intro;if(!window.__enterOnView)delete r.dataset.js},6000)${
+// It also marks a search page opened with a keyword (/search/?q=…): the
+// results only exist in the browser, so the static page is short and the
+// footer is on screen; data-search-query keeps the room for them from the
+// first paint (globals.css), or the footer would jump away as they arrive.
+const bootScript = `(function(){var r=document.documentElement;try{history.scrollRestoration="manual"}catch(e){}if(!location.hash)scrollTo(0,0);r.dataset.js="";if(!matchMedia("(prefers-reduced-motion: reduce)").matches)r.dataset.intro="";setTimeout(function(){delete r.dataset.intro;if(!window.__enterOnView)delete r.dataset.js},6000);if(location.pathname.indexOf("/search")===0&&(new URLSearchParams(location.search).get("q")||"").trim())r.dataset.searchQuery=""${
   deferCjkCss
     ? `;var l=document.createElement("link");l.rel="stylesheet";l.href="${cjkCssHref}";l.setAttribute("data-cjk-font","");document.head.appendChild(l)`
     : ""

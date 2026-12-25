@@ -296,8 +296,21 @@ export function SiteSearch() {
     <KindFilter kind={kind} total={found.total} perKind={found.perKind} onPick={pick} />
   );
 
+  // With a keyword the page keeps at least a screenful for the results, so
+  // the footer doesn't jump when they arrive. Before hydration the boot
+  // script's html[data-search-query] holds the same room (app/layout.tsx);
+  // from here on the class below does.
+  useEffect(() => {
+    if (query) delete document.documentElement.dataset.searchQuery;
+  }, [query]);
+  useEffect(() => () => void delete document.documentElement.dataset.searchQuery, []);
+
   return (
-    <div className="max-w-[760px] xl:grid xl:max-w-none xl:grid-cols-[minmax(0,760px)_minmax(0,1fr)] xl:gap-x-10 wide:gap-x-14">
+    <div
+      className={`site-search max-w-[760px] content-start xl:grid xl:max-w-none xl:grid-cols-[minmax(0,760px)_minmax(0,1fr)] xl:gap-x-10 wide:gap-x-14 ${
+        query ? "min-h-svh" : ""
+      }`}
+    >
       <div className="min-w-0">
         {/* Results appear as you type; submitting (Enter, the button, the
             keyboard's search key) only puts the keyboard away. */}
