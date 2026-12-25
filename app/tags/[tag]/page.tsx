@@ -11,12 +11,12 @@ import {
   jsonLdGraph,
 } from "@/lib/schema";
 import { site } from "@/lib/site";
-import { decodeParam } from "@/lib/slug";
+import { decodeParam, staticParamNames } from "@/lib/slug";
 
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return getAllTags().map(({ name }) => ({ tag: name }));
+  return staticParamNames(getAllTags().map(({ name }) => name)).map((tag) => ({ tag }));
 }
 
 export async function generateMetadata({
