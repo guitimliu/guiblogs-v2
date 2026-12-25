@@ -74,6 +74,7 @@
 
   /* Layout */
   --container-site: 81rem; /* 1296px content width in the 1920 frame */
+  --breakpoint-side: 75rem; /* 1200px: article contents move beside the text */
   --breakpoint-wide: 90rem; /* 1440px: full-size title column */
 }
 
@@ -151,18 +152,63 @@ body {
 
 .enter-up {
   animation: enter-up 1100ms cubic-bezier(0.3, 0.7, 0.2, 1)
-    calc(var(--enter-delay, 0ms) * var(--enter-stagger)) backwards;
+    calc(var(--enter-delay, 0ms) * var(--enter-stagger) + var(--intro-wait, 0ms)) backwards;
+}
+
+/* Rows of a list, one after the other: put .enter-each on the list and
+   .enter-up on each row. --enter-base is the wait before the first row;
+   rows past the eighth come in together with it. Rows that also carry
+   data-enter-on-view wait for the scroll, and enter-on-view.tsx sets their
+   delay itself so they queue up in the order they arrive. */
+.enter-each > * {
+  --enter-delay: calc(var(--enter-base, 0ms) + var(--enter-i, 0) * 80ms);
+}
+.enter-each > :nth-child(n + 9) {
+  --enter-i: 7;
+}
+.enter-each > :nth-child(2) {
+  --enter-i: 1;
+}
+.enter-each > :nth-child(3) {
+  --enter-i: 2;
+}
+.enter-each > :nth-child(4) {
+  --enter-i: 3;
+}
+.enter-each > :nth-child(5) {
+  --enter-i: 4;
+}
+.enter-each > :nth-child(6) {
+  --enter-i: 5;
+}
+.enter-each > :nth-child(7) {
+  --enter-i: 6;
+}
+.enter-each > :nth-child(8) {
+  --enter-i: 7;
+}
+
+/* Section title: fades up while it is horizontal (mobile); where it is
+   vertical it starts lying down and turns upright. */
+.enter-turn {
+  animation: enter-up 650ms cubic-bezier(0.3, 0.7, 0.2, 1)
+    calc(var(--enter-delay, 0ms) * var(--enter-stagger) + var(--intro-wait, 0ms)) backwards;
+}
+@media (min-width: 64rem) {
+  .enter-turn {
+    animation-name: enter-turn;
+  }
 }
 
 /* Flies in from the right and settles — the works strip. */
 .enter-left {
   animation: enter-left 1400ms cubic-bezier(0.25, 0.8, 0.25, 1)
-    calc(var(--enter-delay, 0ms) * var(--enter-stagger)) backwards;
+    calc(var(--enter-delay, 0ms) * var(--enter-stagger) + var(--intro-wait, 0ms)) backwards;
 }
 
-html[data-intro] :is(.enter-up, .enter-left),
-html[data-js] [data-enter-on-view]:not([data-entered]) :is(.enter-up, .enter-left),
-html[data-js] :is(.enter-up, .enter-left)[data-enter-on-view]:not([data-entered]) {
+html[data-intro] :is(.enter-up, .enter-left, .enter-turn),
+html[data-js] [data-enter-on-view]:not([data-entered]) :is(.enter-up, .enter-left, .enter-turn),
+html[data-js] :is(.enter-up, .enter-left, .enter-turn)[data-enter-on-view]:not([data-entered]) {
   animation-play-state: paused;
 }
 
@@ -177,6 +223,13 @@ html[data-js] :is(.enter-up, .enter-left)[data-enter-on-view]:not([data-entered]
   }
 }
 
+@keyframes enter-turn {
+  from {
+    opacity: 0;
+    rotate: -90deg;
+  }
+}
+
 @keyframes enter-up {
   from {
     opacity: 0;
@@ -186,7 +239,150 @@ html[data-js] :is(.enter-up, .enter-left)[data-enter-on-view]:not([data-entered]
 
 @media (prefers-reduced-motion: reduce) {
   .enter-up,
-  .enter-left {
+  .enter-left,
+  .enter-turn {
+    animation: none;
+  }
+}
+
+/* ------------------------------------------------------------------
+   Opening sequence. When the curtain opens (html[data-intro] goes,
+   html[data-opening] stays for the next few seconds — page-curtain.tsx)
+   the page arrives in three beats instead of all at once:
+
+   1. 0–500ms      the hole opens over the photo and its ring; nothing
+                   else moves.
+   2. 500–1450ms   the header, as one gesture from left to right: its rule
+                   draws from the left while the site title plays its
+                   hover backwards (the subtitle is there first, then
+                   rolls away for the name); as the rule gets across, the
+                   menu plays a passing version of its hover, one label
+                   after the other, and search rises in behind it.
+   3. from ~1200ms the content: every enter animation on the page waits
+                   --intro-wait on top of its own delay.
+
+   The header is done before the content asks for attention, so the eye
+   is never asked to follow two things at once.
+
+   The header lives in the layout, so its part doesn't replay on
+   navigation. Like the enter animations it is paused while
+   html[data-intro] is set; the delays count from the moment the hole
+   starts to open.
+   ------------------------------------------------------------------ */
+html:is([data-intro], [data-opening]) {
+  --intro-wait: 1000ms;
+}
+
+/* The block under the curtain's ring is already moving before it opens. */
+[data-curtain-early] {
+  --intro-wait: 0ms;
+}
+
+.intro-line {
+  transform-origin: left;
+  animation: intro-line 600ms cubic-bezier(0.65, 0, 0.35, 1) 500ms backwards;
+}
+
+@keyframes intro-line {
+  from {
+    scale: 0 1;
+  }
+}
+
+/* The subtitle stays until the rule starts to draw (500ms in), then the
+   same 500ms roll as the hover. The end of each animation is the line's own
+   resting place (site-title.tsx). */
+.intro-title-main {
+  animation: intro-title-main 1000ms backwards;
+}
+
+.intro-title-sub {
+  animation: intro-title-sub 1000ms backwards;
+}
+
+@keyframes intro-title-main {
+  from,
+  50% {
+    translate: 0 -100%;
+    animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+  }
+}
+
+@keyframes intro-title-sub {
+  from,
+  50% {
+    translate: 0 0;
+    animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+  }
+}
+
+/* The menu and search: each label is see-through until the black bar of its
+   hover has grown over it, then takes its colour (black under a black bar)
+   and is left behind as the bar leaves on the far side. --i is the place
+   in the row. */
+.intro-nav {
+  animation: intro-nav-label 500ms calc(700ms + var(--i, 0) * 120ms) backwards;
+}
+
+.intro-nav::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-color: var(--color-ink);
+  clip-path: inset(0 0 0 100%);
+  animation: intro-nav-bar 500ms calc(700ms + var(--i, 0) * 120ms) backwards;
+}
+
+@keyframes intro-nav-label {
+  from {
+    color: transparent;
+    animation-timing-function: step-end;
+  }
+  50% {
+    color: transparent;
+    animation-timing-function: step-start;
+  }
+}
+
+@keyframes intro-nav-bar {
+  from {
+    clip-path: inset(0 100% 0 0);
+    animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+  }
+  50% {
+    clip-path: inset(0 0 0 0);
+    animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+  }
+  to {
+    clip-path: inset(0 0 0 100%);
+  }
+}
+
+/* The menu button on small screens rises in, after search. */
+.intro-rise {
+  animation: intro-rise 700ms cubic-bezier(0.3, 0.7, 0.2, 1) 900ms backwards;
+}
+
+@keyframes intro-rise {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+  }
+}
+
+html[data-intro] :is(.intro-line, .intro-title-main, .intro-title-sub, .intro-nav, .intro-rise),
+html[data-intro] .intro-nav::before {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro-line,
+  .intro-title-main,
+  .intro-title-sub,
+  .intro-nav,
+  .intro-nav::before,
+  .intro-rise {
     animation: none;
   }
 }

@@ -27,10 +27,12 @@ export function WorkTabs({
   active: number;
   onChange: (index: number) => void;
 }) {
+  // The tabs come in one after the other, once the section title has turned
+  // upright (--enter-base is that wait).
   return (
-    <ul className="flex gap-5 lg:flex-col lg:gap-3">
+    <ul className="enter-each flex gap-5 [--enter-base:280ms] lg:flex-col lg:gap-3">
       {groups.map((group, i) => (
-        <li key={group.label}>
+        <li key={group.label} className="enter-up">
           <button
             type="button"
             aria-pressed={i === active}

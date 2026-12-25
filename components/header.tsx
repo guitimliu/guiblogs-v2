@@ -78,15 +78,23 @@ export function Header({ socialLinks }: { socialLinks: NavLink[] }) {
           scrolled ? "bg-paper/80 backdrop-blur-sm" : "bg-transparent"
         }`}
       >
-        <div className="mx-auto flex max-w-[1800px] items-center justify-between border-b-2 border-ink pb-4 lg:pb-5">
-          <SiteTitle />
+        {/* The rule under the header is its own element so the intro can draw
+            it from the left (globals.css, "Opening sequence"); the extra 2px of
+            padding stand in for the border it replaces. */}
+        <div className="relative mx-auto flex max-w-[1800px] items-center justify-between pb-[18px] lg:pb-[22px]">
+          <span aria-hidden className="intro-line absolute inset-x-0 bottom-0 h-0.5 bg-ink" />
+          <SiteTitle intro />
           {/* Desktop: the menu, then search. Mobile: search, then the menu button. */}
           <div className="flex items-center gap-4 lg:gap-10 wide:gap-20">
             <nav aria-label="主選單" className="hidden lg:block">
               <ul className="flex items-center gap-10 wide:gap-20">
-                {mainMenu.map((item) => (
+                {mainMenu.map((item, i) => (
                   <li key={item.label}>
-                    <Link href={item.href} className="link-fill block py-2 text-h3">
+                    <Link
+                      href={item.href}
+                      className="link-fill intro-nav block py-2 text-h3"
+                      style={{ "--i": i } as React.CSSProperties}
+                    >
                       {item.label}
                     </Link>
                   </li>
@@ -97,7 +105,10 @@ export function Header({ socialLinks }: { socialLinks: NavLink[] }) {
               href={SEARCH_PATH}
               aria-label="搜尋"
               aria-keyshortcuts="/ Meta+K Control+K"
-              className="transition-opacity duration-300 hover:opacity-50"
+              // Arrives like the menu labels (the black bar passes over it),
+              // as the next one in the row; alone on small screens, where
+              // there are no labels before it.
+              className="intro-nav relative isolate block transition-opacity duration-300 [--i:0] hover:opacity-50 lg:[--i:3]"
             >
               <Icon name="search" className="size-[30px] lg:size-8" />
             </Link>
@@ -106,7 +117,7 @@ export function Header({ socialLinks }: { socialLinks: NavLink[] }) {
               aria-label="開啟選單"
               aria-expanded={open}
               onClick={() => setOpen(true)}
-              className="cursor-pointer lg:hidden"
+              className="intro-rise cursor-pointer lg:hidden"
             >
               <Icon name="menu" className="size-[34px]" />
             </button>

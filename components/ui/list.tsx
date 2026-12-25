@@ -10,9 +10,11 @@ export function ListGroup({
   children: ReactNode;
 }) {
   return (
-    <div data-enter-on-view className="enter-up flex flex-col gap-5">
-      {title && <h2 className="text-h4 lg:text-h2">{title}</h2>}
-      <ul>{children}</ul>
+    <div data-enter-on-view className="flex flex-col gap-5">
+      {title && <h2 className="enter-up text-h4 lg:text-h2">{title}</h2>}
+      {/* Each row comes in when it scrolls into view; rows that arrive
+          together follow one another, after the title (enter-on-view.tsx). */}
+      <ul className="enter-each [--enter-base:100ms]">{children}</ul>
     </div>
   );
 }
@@ -49,7 +51,7 @@ export function ExperienceItem({
     </>
   );
   return (
-    <li className="flex flex-col gap-6 pt-6 lg:pt-8">
+    <li data-enter-on-view className="enter-up flex flex-col gap-6 pt-6 lg:pt-8">
       {href ? (
         <a
           href={href}
@@ -76,7 +78,7 @@ export function SkillItem({
   children: ReactNode;
 }) {
   return (
-    <li className="flex gap-3 pt-6 lg:pt-8">
+    <li data-enter-on-view className="enter-up flex gap-3 pt-6 lg:pt-8">
       <Icon name={icon} className="size-6 lg:mt-0.5" />
       <div className="flex min-w-0 flex-1 flex-col gap-6">
         <p className="text-h5 lg:text-h4">{children}</p>

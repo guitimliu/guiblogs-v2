@@ -37,7 +37,7 @@ export function Section({
   aside?: ReactNode;
   children: ReactNode;
   className?: string;
-  /** Fade the title and the content up, one after the other, on scroll. */
+  /** Wait for the block to scroll into view before it animates in. */
   enter?: boolean;
   /** Set false when the content brings its own enter animation. */
   enterContent?: boolean;
@@ -52,8 +52,10 @@ export function Section({
       className={`flex flex-col gap-10 lg:flex-row lg:gap-6 ${className}`}
       {...(enter ? { "data-enter-on-view": enterLine ? String(enterLine) : "" } : {})}
     >
-      <div className="enter-up flex shrink-0 items-center justify-between gap-6 lg:w-[140px] lg:flex-col lg:items-start lg:justify-start lg:gap-10 wide:w-[196px] wide:pl-[62px]">
-        <TitleButton title={title} href={titleHref} />
+      <div className="flex shrink-0 items-center justify-between gap-6 lg:w-[140px] lg:flex-col lg:items-start lg:justify-start lg:gap-10 wide:w-[196px] wide:pl-[62px]">
+        {/* The title turns upright first; whatever sits in `aside` brings its
+            own animation and follows it (see WorkTabs). */}
+        <TitleButton title={title} href={titleHref} enter />
         {aside}
       </div>
       <div

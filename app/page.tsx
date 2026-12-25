@@ -65,7 +65,7 @@ export default function HomePage() {
                 <p key={paragraph}>{paragraph}</p>
               ))}
             </div>
-            <ul className="enter-up [--enter-delay:220ms]">
+            <ul className="enter-each [--enter-base:220ms]">
               {experience.map((item) => (
                 <ExperienceItem
                   key={`${item.company}-${item.period}`}
@@ -105,9 +105,11 @@ export default function HomePage() {
         <Container className="flex flex-col gap-20 pb-10 pt-20 lg:gap-[160px] lg:pb-[100px] lg:pt-[120px]">
           <WorksSection groups={workGroups} />
 
-          <Section id="blog" title="Blog" titleHref="/blog/">
+          {/* The cards and the link each come in as they scroll into view,
+              so the content column doesn't fade up as a whole on top. */}
+          <Section id="blog" title="Blog" titleHref="/blog/" enterContent={false}>
             <BlogCardList list={posts.map(postToCard)} />
-            <p className="mt-10 text-right lg:mt-16">
+            <p data-enter-on-view className="enter-up mt-10 text-right lg:mt-16">
               <Link href="/blog/" className="link-fill px-0.5 text-h5">
                 所有文章 →
               </Link>
@@ -115,7 +117,7 @@ export default function HomePage() {
           </Section>
 
           {tools.length > 0 && (
-            <Section id="tools" title="Tools">
+            <Section id="tools" title="Tools" enterContent={false}>
               <ToolCardList list={tools} />
             </Section>
           )}

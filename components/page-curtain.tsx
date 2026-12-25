@@ -10,6 +10,8 @@ const FADE_IN_MS = 350;
 const REVEAL_MS = 650;
 const TRAVEL_MS = 450;
 const TARGET_REVEAL_MS = 750;
+// How long past the reveal the opening sequence owns the enter delays.
+const OPENING_HOLD_MS = 2400;
 const INTRO_MIN_MS = 500;
 const INTRO_MAX_MS = 1500;
 const NAV_TIMEOUT_MS = 3000;
@@ -96,6 +98,11 @@ export function PageCurtain() {
   };
   const open = (ms: number) => {
     // Releases the paused enter animations (globals.css) with the curtain.
+    // data-opening keeps the opening sequence's extra wait (--intro-wait) in
+    // force until the first screen has arrived; after that, blocks that
+    // scroll into view come in without it.
+    document.documentElement.dataset.opening = "";
+    later(() => delete document.documentElement.dataset.opening, ms + OPENING_HOLD_MS);
     delete document.documentElement.dataset.intro;
     setState("reveal");
     later(() => setState("idle"), ms + 50);

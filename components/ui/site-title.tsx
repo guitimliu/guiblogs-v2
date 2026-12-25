@@ -13,10 +13,16 @@ const line =
 export function SiteTitle({
   align = "start",
   onClick,
+  intro = false,
 }: {
   /** Where the lines sit inside the link when their widths differ. */
   align?: "start" | "center-until-lg";
   onClick?: () => void;
+  /**
+   * Play the hover backwards once when the site opens: the subtitle shows
+   * first, then rolls away for the name (globals.css, "Opening sequence").
+   */
+  intro?: boolean;
 }) {
   return (
     <Link
@@ -30,13 +36,13 @@ export function SiteTitle({
       }`}
     >
       <span
-        className={`${line} group-hover:-translate-y-full group-focus-visible:-translate-y-full motion-reduce:group-hover:translate-y-0 motion-reduce:group-focus-visible:translate-y-0`}
+        className={`${line} ${intro ? "intro-title-main" : ""} group-hover:-translate-y-full group-focus-visible:-translate-y-full motion-reduce:group-hover:translate-y-0 motion-reduce:group-focus-visible:translate-y-0`}
       >
         {site.title}
       </span>
       <span
         aria-hidden
-        className={`${line} translate-y-full group-hover:translate-y-0 group-focus-visible:translate-y-0 motion-reduce:group-hover:translate-y-full motion-reduce:group-focus-visible:translate-y-full`}
+        className={`${line} ${intro ? "intro-title-sub" : ""} translate-y-full group-hover:translate-y-0 group-focus-visible:translate-y-0 motion-reduce:group-hover:translate-y-full motion-reduce:group-focus-visible:translate-y-full`}
       >
         {site.subtitle}
       </span>

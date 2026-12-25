@@ -13,6 +13,15 @@ declare global {
 // of the viewport height. Override per element: data-enter-on-view="60".
 const DEFAULT_LINE = 88;
 const IMAGE_WAIT_MS = 500;
+// Gap between two rows of an .enter-each list, before --enter-stagger.
+// Keep in step with the 80ms in globals.css.
+const ROW_STEP_MS = 80;
+
+/** A CSS time as written or as minified: "220ms", ".22s". */
+function toMs(value: string): number {
+  const amount = parseFloat(value) || 0;
+  return /\d\s*s$/.test(value.trim()) && !value.trim().endsWith("ms") ? amount * 1000 : amount;
+}
 
 /**
  * Plays .enter-up animations (globals.css) when their [data-enter-on-view]
@@ -34,6 +43,19 @@ export function EnterOnView() {
     );
     if (!blocks.length) return;
 
+    // Time on the animations' own clock. While the intro curtain is closed
+    // every animation is paused, so nothing has started yet: the clock
+    // stands at zero and starts running when the curtain opens.
+    const root = document.documentElement;
+    let origin: number | null = root.hasAttribute("data-intro") ? null : performance.now();
+    const introWatch = new MutationObserver(() => {
+      if (origin === null && !root.hasAttribute("data-intro")) origin = performance.now();
+    });
+    introWatch.observe(root, { attributes: true, attributeFilter: ["data-intro"] });
+    const clock = () => (origin === null ? 0 : performance.now() - origin);
+    // Per .enter-each list: when the next row may start, on that clock.
+    const queues = new Map<Element, number>();
+
     const observers = new Map<number, IntersectionObserver>();
     const enter = (block: HTMLElement) => {
       observers.forEach((observer) => observer.unobserve(block));
@@ -48,9 +70,38 @@ export function EnterOnView() {
       ]).then(mark);
     };
     const onIntersect: IntersectionObserverCallback = (entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) enter(entry.target as HTMLElement);
-      });
+      const arrived = entries
+        .filter((entry) => entry.isIntersecting)
+        .map((entry) => entry.target as HTMLElement);
+      // Rows of an .enter-each list arrive on their own as the page scrolls,
+      // but never out of order or on top of each other: each list keeps a
+      // queue, and a row starts one step after the row before it — at once
+      // if that one is long gone. This replaces the position-in-list delay
+      // from globals.css, which would make a late row wait for nothing and
+      // let a row that arrives a moment later overtake the ones before it.
+      const now = clock();
+      arrived
+        .filter((el) => el.parentElement?.classList.contains("enter-each"))
+        .sort((a, b) =>
+          a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1,
+        )
+        .forEach((row) => {
+          const list = row.parentElement!;
+          const styles = getComputedStyle(list);
+          const stagger = parseFloat(styles.getPropertyValue("--enter-stagger")) || 1;
+          // The list's opening wait applies to the row that opens it.
+          const base =
+            row === list.firstElementChild
+              ? toMs(styles.getPropertyValue("--enter-base")) * stagger
+              : 0;
+          // Rows already on screen when the curtain opens wait for the
+          // header, like the rest of the first screen (--intro-wait).
+          const hold = origin === null ? toMs(styles.getPropertyValue("--intro-wait")) : 0;
+          const start = Math.max(now + base + hold, queues.get(list) ?? 0);
+          queues.set(list, start + ROW_STEP_MS * stagger);
+          row.style.animationDelay = `${Math.round(start - now)}ms`;
+        });
+      arrived.forEach(enter);
     };
     // rootMargin pulls the bottom edge of the viewport up to the trigger line.
     // No threshold: a very tall block would never reach a visible ratio.
@@ -64,7 +115,10 @@ export function EnterOnView() {
       }
       observers.get(line)!.observe(block);
     });
-    return () => observers.forEach((observer) => observer.disconnect());
+    return () => {
+      observers.forEach((observer) => observer.disconnect());
+      introWatch.disconnect();
+    };
   }, [pathname]);
 
   return null;
