@@ -66,15 +66,15 @@
   {
     "title": "2021 iThome 鐵人賽 ─ 30 天利用 Hexo 打造技術部落格",
     "image": "/works/ironman-2021.webp",
-    "role": "系列文作者・30 天完賽",
+    "role": "30 天完賽",
     "url": "https://ithelp.ithome.com.tw/users/20139218/ironman/3910",
     "featured": false
   },
   {
     "title": "Gui Site（個人作品集 v1）",
     "image": "/works/guiSite.webp",
-    "role": "SCSS + Nuxt 3",
-    "url": "https://guiliu.site/",
+    "role": "SCSS + Nuxt 3，已改版為本站",
+    "url": "https://github.com/guitimliu/guisite_frontend",
     "featured": false
   }
 ]
