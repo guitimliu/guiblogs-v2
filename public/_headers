@@ -16,5 +16,21 @@
 /*.ico
   Cache-Control: public, max-age=31536000, immutable
 
+# Security headers, on every response.
+# - Strict-Transport-Security: browsers use HTTPS only, for a year.
+#   (No includeSubDomains: img.guiblogs.com and others are set up apart.)
+# - X-Frame-Options: the site can't be put inside someone else's frame.
+# - Permissions-Policy: device features the site never asks for are off.
+# - Content-Security-Policy-Report-Only: NOT enforced. The browser only
+#   logs what the policy would block (DevTools console). Once that log has
+#   stayed empty across the site, rename it to Content-Security-Policy.
+#   Sources: the page itself; Google Analytics; Disqus comments; images and
+#   video over HTTPS from anywhere (posts embed imgur and others);
+#   'unsafe-inline' for the boot script, JSON-LD and Shiki's inline styles;
+#   'wasm-unsafe-eval' for the search index (Pagefind runs as WebAssembly).
 /*
   Link: </llms.txt>; rel="alternate"; type="text/plain"
+  Strict-Transport-Security: max-age=31536000
+  X-Frame-Options: DENY
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()
+  Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://www.googletagmanager.com https://*.disqus.com https://*.disquscdn.com; style-src 'self' 'unsafe-inline' https://*.disquscdn.com; img-src 'self' data: https:; media-src 'self' https:; font-src 'self' data:; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://*.disqus.com; frame-src https://disqus.com https://*.disqus.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
