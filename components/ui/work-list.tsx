@@ -53,8 +53,21 @@ export function WorkTabs({
   );
 }
 
-/** Horizontal, draggable strip of works with a thin progress scrollbar. */
-export function WorkList({ list }: { list: WorkItem[] }) {
+/**
+ * Horizontal, draggable strip of works with a thin progress scrollbar.
+ *
+ * How it arrives: "rewind" (the default, for the first time it is seen) —
+ * the strip is already full, showing its last works, and runs back to the
+ * first; "drop" (after a tab switch) — the works settle down from just
+ * above, one after the other, without crossing the screen again.
+ */
+export function WorkList({
+  list,
+  entrance = "rewind",
+}: {
+  list: WorkItem[];
+  entrance?: "rewind" | "drop";
+}) {
   return (
     <DragCursor>
     <Swiper
@@ -63,14 +76,21 @@ export function WorkList({ list }: { list: WorkItem[] }) {
       spaceBetween={24}
       modules={[Scrollbar]}
       scrollbar={{ draggable: true }}
+      onSwiper={(swiper) => {
+        if (entrance !== "rewind") return;
+        // maxTranslate is negative: the offset that shows the last slide.
+        swiper.wrapperEl.style.setProperty("--rewind-from", `${swiper.maxTranslate()}px`);
+        swiper.wrapperEl.classList.add("enter-rewind");
+      }}
     >
       {list.map((item, i) => (
         <SwiperSlide key={item.name} className="!w-[257px] lg:!w-[416px]">
           <figure
-            className="enter-left group relative flex flex-col items-center gap-5"
+            className={`group relative flex flex-col items-center gap-5 ${
+              entrance === "drop" ? "enter-down" : ""
+            }`}
             // One after the other; capped so slides far off-screen don't wait.
-            // The 200ms head start lets the black-to-grey reveal get going.
-            style={{ "--enter-delay": `${200 + Math.min(i, 5) * 70}ms` } as React.CSSProperties}
+            style={{ "--enter-delay": `${Math.min(i, 4) * 50}ms` } as React.CSSProperties}
           >
             {/* A plain rounded rectangle so the whole thumbnail shows. Most
                 thumbnails are between 16:9 and 2:1; 1.9:1 keeps the wide,

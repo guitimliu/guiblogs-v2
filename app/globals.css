@@ -206,6 +206,22 @@ body {
     calc(var(--enter-delay, 0ms) * var(--enter-stagger) + var(--intro-wait, 0ms)) backwards;
 }
 
+/* The works strip, first time: it is already full, showing its far end,
+   and runs back to the first work, so there is never an empty strip.
+   --rewind-from is how far that is (work-list.tsx measures it). `translate`
+   is its own property, so it adds to the transform the slider sets. */
+.enter-rewind {
+  animation: enter-rewind 1600ms cubic-bezier(0.3, 0.75, 0.2, 1)
+    calc(var(--enter-delay, 0ms) * var(--enter-stagger) + var(--intro-wait, 0ms)) backwards;
+}
+
+/* Settles down from just above: the works strip after a tab switch, quieter
+   than travelling across the screen every time. */
+.enter-down {
+  animation: enter-down 500ms cubic-bezier(0.3, 0.7, 0.2, 1)
+    calc(var(--enter-delay, 0ms) * var(--enter-stagger)) backwards;
+}
+
 /* A rule that draws itself from the left, like the header's (.intro-line),
    but on the enter clock: it waits for its [data-enter-on-view] block and
    takes --enter-delay. The footer uses it. */
@@ -217,13 +233,13 @@ body {
 
 /* Scrolled past before it could play (enter-on-view.tsx): shown as it is. */
 [data-enter-skip],
-[data-enter-skip] :is(.enter-up, .enter-left, .enter-turn, .enter-line) {
+[data-enter-skip] :is(.enter-up, .enter-left, .enter-turn, .enter-line, .enter-down, .enter-rewind) {
   animation: none !important;
 }
 
-html[data-intro] :is(.enter-up, .enter-left, .enter-turn, .enter-line),
-html[data-js] [data-enter-on-view]:not([data-entered]) :is(.enter-up, .enter-left, .enter-turn, .enter-line),
-html[data-js] :is(.enter-up, .enter-left, .enter-turn, .enter-line)[data-enter-on-view]:not([data-entered]) {
+html[data-intro] :is(.enter-up, .enter-left, .enter-turn, .enter-line, .enter-down, .enter-rewind),
+html[data-js] [data-enter-on-view]:not([data-entered]) :is(.enter-up, .enter-left, .enter-turn, .enter-line, .enter-down, .enter-rewind),
+html[data-js] :is(.enter-up, .enter-left, .enter-turn, .enter-line, .enter-down, .enter-rewind)[data-enter-on-view]:not([data-entered]) {
   animation-play-state: paused;
 }
 
@@ -245,6 +261,19 @@ html[data-js] :is(.enter-up, .enter-left, .enter-turn, .enter-line)[data-enter-o
   }
 }
 
+@keyframes enter-rewind {
+  from {
+    translate: var(--rewind-from, 0px) 0;
+  }
+}
+
+@keyframes enter-down {
+  from {
+    opacity: 0;
+    translate: 0 -20px;
+  }
+}
+
 @keyframes enter-up {
   from {
     opacity: 0;
@@ -253,6 +282,8 @@ html[data-js] :is(.enter-up, .enter-left, .enter-turn, .enter-line)[data-enter-o
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .enter-down,
+  .enter-rewind,
   .enter-up,
   .enter-left,
   .enter-turn,
