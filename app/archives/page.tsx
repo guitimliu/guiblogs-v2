@@ -3,6 +3,7 @@ import Link from "next/link";
 import { JsonLd } from "@/components/json-ld";
 import { Icon } from "@/components/ui/icon";
 import { PageShell } from "@/components/ui/page-shell";
+import { ROW_ARROW, ROW_LINK, ROW_TEXT } from "@/components/ui/row-list";
 import { formatMonthDay } from "@/lib/format";
 import { getArchives } from "@/lib/posts";
 import {
@@ -41,18 +42,18 @@ export default function ArchivesPage() {
             </h2>
             <ul>
               {posts.map((post) => (
-                <li key={post.slug} className="pt-5">
+                <li key={post.slug}>
                   <Link
                     href={`/${post.slug}/`}
                     // Every post is listed here; don't prefetch them all.
                     prefetch={false}
-                    className="group flex gap-3 border-b-2 border-ink pb-5"
+                    className={`${ROW_LINK} py-5`}
                   >
                     <Icon
                       name="arrow-forward"
-                      className="size-6 transition-transform duration-300 group-hover:translate-x-1"
+                      className={`size-6 ${ROW_ARROW}`}
                     />
-                    <span className="min-w-0 flex-1 text-h6 leading-normal lg:text-h5 lg:leading-normal">
+                    <span className={`min-w-0 flex-1 text-h6 leading-normal lg:text-h5 lg:leading-normal ${ROW_TEXT}`}>
                       {post.title}
                     </span>
                     <time

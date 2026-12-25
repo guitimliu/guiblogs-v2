@@ -34,6 +34,7 @@ for (const work of works) {
     content: [work.title, work.role].filter(Boolean).join(" "),
     language: "zh-tw",
     meta: { title: work.title, type: WORK_TYPE },
+    filters: { type: [WORK_TYPE] },
   });
   if (record.errors.length) throw new Error(record.errors.join("; "));
 }
