@@ -206,9 +206,18 @@ body {
     calc(var(--enter-delay, 0ms) * var(--enter-stagger) + var(--intro-wait, 0ms)) backwards;
 }
 
-html[data-intro] :is(.enter-up, .enter-left, .enter-turn),
-html[data-js] [data-enter-on-view]:not([data-entered]) :is(.enter-up, .enter-left, .enter-turn),
-html[data-js] :is(.enter-up, .enter-left, .enter-turn)[data-enter-on-view]:not([data-entered]) {
+/* A rule that draws itself from the left, like the header's (.intro-line),
+   but on the enter clock: it waits for its [data-enter-on-view] block and
+   takes --enter-delay. The footer uses it. */
+.enter-line {
+  transform-origin: left;
+  animation: intro-line 600ms cubic-bezier(0.65, 0, 0.35, 1)
+    calc(var(--enter-delay, 0ms) * var(--enter-stagger) + var(--intro-wait, 0ms)) backwards;
+}
+
+html[data-intro] :is(.enter-up, .enter-left, .enter-turn, .enter-line),
+html[data-js] [data-enter-on-view]:not([data-entered]) :is(.enter-up, .enter-left, .enter-turn, .enter-line),
+html[data-js] :is(.enter-up, .enter-left, .enter-turn, .enter-line)[data-enter-on-view]:not([data-entered]) {
   animation-play-state: paused;
 }
 
@@ -240,7 +249,8 @@ html[data-js] :is(.enter-up, .enter-left, .enter-turn)[data-enter-on-view]:not([
 @media (prefers-reduced-motion: reduce) {
   .enter-up,
   .enter-left,
-  .enter-turn {
+  .enter-turn,
+  .enter-line {
     animation: none;
   }
 }

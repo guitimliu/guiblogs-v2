@@ -15,14 +15,23 @@ const utilityNav: NavLink[] = [
 export function Footer({ socialLinks }: { socialLinks: NavLink[] }) {
   const year = new Date().getFullYear();
   return (
-    <footer className="relative bg-paper px-3 py-10 text-center lg:px-[60px] lg:py-0 lg:text-left">
-      <div className="flex flex-col items-center gap-6 lg:flex-row lg:items-center lg:justify-between lg:border-b-2 lg:border-ink lg:pb-6 lg:pt-[60px]">
-        <SiteTitle align="center-until-lg" />
-        <nav
-          aria-label="站內導覽"
-          className="w-full border-y-2 border-ink py-4 lg:w-auto lg:border-0 lg:py-0"
-        >
-          <ul className="flex flex-wrap items-center justify-center gap-x-10 gap-y-2">
+    // The rules draw themselves and the two rows rise in behind them, once,
+    // when the footer scrolls into view (globals.css, "Enter animations").
+    // The footer is short and sits at the very bottom, so its trigger line
+    // is lower than the default.
+    <footer
+      data-enter-on-view="96"
+      className="relative bg-paper px-3 py-10 text-center lg:px-[60px] lg:py-0 lg:text-left"
+    >
+      <div className="relative flex flex-col items-center gap-6 lg:flex-row lg:items-center lg:justify-between lg:pb-[26px] lg:pt-[60px]">
+        <div className="enter-up [--enter-delay:100ms]">
+          <SiteTitle align="center-until-lg" />
+        </div>
+        {/* The rules are spans, not borders, so they can be drawn; the
+            padding makes up for the 2px a border would take. */}
+        <nav aria-label="站內導覽" className="relative w-full py-[18px] lg:static lg:w-auto lg:py-0">
+          <span aria-hidden className="enter-line absolute inset-x-0 top-0 h-0.5 bg-ink lg:hidden" />
+          <ul className="enter-up flex flex-wrap items-center justify-center gap-x-10 gap-y-2 [--enter-delay:100ms]">
             {utilityNav.map((item) => (
               <li key={item.href}>
                 {item.external ? (
@@ -37,9 +46,15 @@ export function Footer({ socialLinks }: { socialLinks: NavLink[] }) {
               </li>
             ))}
           </ul>
+          {/* Under the menu on small screens; from lg it is the rule across
+              the whole footer, between the two rows. */}
+          <span
+            aria-hidden
+            className="enter-line absolute inset-x-0 bottom-0 h-0.5 bg-ink [--enter-delay:60ms] lg:[--enter-delay:0ms]"
+          />
         </nav>
       </div>
-      <div className="mt-6 flex flex-col items-center gap-10 lg:mt-0 lg:flex-row-reverse lg:justify-between lg:pb-[60px] lg:pt-6">
+      <div className="enter-up mt-6 flex flex-col items-center gap-10 [--enter-delay:200ms] lg:mt-0 lg:flex-row-reverse lg:justify-between lg:pb-[60px] lg:pt-6">
         <ul className="flex flex-wrap items-center justify-center gap-x-8 gap-y-2 lg:gap-x-10">
           {socialLinks.map((item) => (
             <li key={item.label}>
