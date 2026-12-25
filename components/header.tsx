@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { SEARCH_INPUT_ID } from "@/components/search/site-search";
+import { SEARCH_INPUT_ID } from "@/components/search/search-input-id";
 import { Icon } from "@/components/ui/icon";
 import { SiteTitle } from "@/components/ui/site-title";
 import { site } from "@/lib/site";

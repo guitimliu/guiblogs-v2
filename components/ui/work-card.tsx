@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { LazyVideo } from "@/components/ui/lazy-video";
 import type { WorkItem } from "@/components/ui/work-list";
 
 // Cards that can be on screen when the page opens (two rows on desktop).
@@ -16,17 +17,7 @@ export function WorkCard({ data }: { data: WorkItem }) {
       {/* Same 1.9:1 frame as the home slider, so thumbnails aren't cropped. */}
       <div className="aspect-[1.9/1] w-full overflow-hidden rounded-field">
         {data.video ? (
-          <video
-            src={data.video}
-            poster={data.image}
-            autoPlay
-            muted
-            loop
-            playsInline
-            preload="metadata"
-            aria-hidden
-            className={media}
-          />
+          <LazyVideo src={data.video} poster={data.image} className={media} />
         ) : (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={data.image} alt="" loading="lazy" className={media} />

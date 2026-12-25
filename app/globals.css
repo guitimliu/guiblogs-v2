@@ -679,9 +679,12 @@ html[data-intro] .intro-nav::before {
      hole outgrows the viewport its grid track grows with it and starts at the
      top-left corner, which drags the hole's centre down and to the right. */
   position: absolute;
-  top: calc(50% + var(--curtain-y, 0px));
-  left: calc(50% + var(--curtain-x, 0px));
-  translate: -50% -50%;
+  top: 50%;
+  left: 50%;
+  /* The offset to the home page's ring goes through translate, not top/left:
+     the hole's shadow covers the whole screen, so moving its box would count
+     as the entire page shifting (CLS), while a transform does not. */
+  translate: calc(-50% + var(--curtain-x, 0px)) calc(-50% + var(--curtain-y, 0px));
   /* A circle, like the ring it opens from. 150vmax clears every corner of
      any viewport (the diagonal is at most ~141vmax). */
   width: 150vmax;

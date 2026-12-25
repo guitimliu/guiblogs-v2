@@ -6,6 +6,7 @@ import "swiper/css";
 import "swiper/css/scrollbar";
 import { DragCursor } from "@/components/ui/drag-cursor";
 import { Icon } from "@/components/ui/icon";
+import { LazyVideo } from "@/components/ui/lazy-video";
 
 export type WorkItem = {
   name: string;
@@ -38,7 +39,7 @@ export function WorkTabs({
             aria-pressed={i === active}
             onClick={() => onChange(i)}
             className={`flex cursor-pointer items-center gap-1 whitespace-nowrap text-h5 transition-colors duration-300 lg:text-h4 ${
-              i === active ? "text-ink" : "text-ink-30 hover:text-ink-muted"
+              i === active ? "text-ink" : "text-ink-muted hover:text-ink"
             }`}
           >
             <Icon
@@ -97,15 +98,9 @@ export function WorkList({
                 text-heavy ones uncropped. */}
             <div className="aspect-[1.9/1] w-full overflow-hidden rounded-field">
               {item.video ? (
-                <video
+                <LazyVideo
                   src={item.video}
                   poster={item.image}
-                  autoPlay
-                  muted
-                  loop
-                  playsInline
-                  preload="metadata"
-                  aria-hidden
                   className="size-full object-cover transition-transform duration-300 group-hover:scale-110"
                 />
               ) : (

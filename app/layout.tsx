@@ -58,7 +58,8 @@ const latin = Bricolage_Grotesque({
 
 const cjk = Noto_Sans_TC({
   variable: "--font-cjk",
-  weight: ["400", "500", "700"],
+  // No `weight`: it is a variable font, so one @font-face per slice covers
+  // every weight. Listing 400/500/700 tripled the font CSS for the same files.
   subsets: ["latin"],
   display: "swap",
 });

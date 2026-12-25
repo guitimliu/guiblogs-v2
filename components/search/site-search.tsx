@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Icon } from "@/components/ui/icon";
+import { SEARCH_INPUT_ID } from "@/components/search/search-input-id";
 import { InputField } from "@/components/ui/input-field";
 import { ROW_ARROW, ROW_LINK, ROW_TEXT } from "@/components/ui/row-list";
 import { formatDate } from "@/lib/format";
@@ -113,9 +114,6 @@ const browse = [
   { label: "標籤", href: "/tags/" },
   { label: "歸檔", href: "/archives/" },
 ];
-
-/** id of the search field; the header's "/" shortcut focuses it on this page. */
-export const SEARCH_INPUT_ID = "site-search";
 
 // The page is static HTML, so the keyword in the URL is only known in the
 // browser: "" while prerendering and hydrating, the real value right after.
@@ -539,7 +537,7 @@ function KindFilter({
                   className={`hidden size-5 xl:block ${active ? "" : "xl:invisible"}`}
                 />
                 {option.label}
-                <span className="tabular-nums text-ink-30">{option.count}</span>
+                <span className="tabular-nums text-ink-muted">{option.count}</span>
               </button>
             </li>
           );
