@@ -5,7 +5,7 @@
   "packageManager": "pnpm@11.6.0",
   "scripts": {
     "dev": "next dev",
-    "build": "next build && node scripts/defer-cjk-font-css.mjs && node scripts/generate-markdown-twins.mjs",
+    "build": "next build && node scripts/defer-cjk-font-css.mjs && node scripts/generate-markdown-twins.mjs && node scripts/build-search-index.mjs",
     "generate": "pnpm build",
     "new": "node scripts/new-post.mjs",
     "preview": "npx serve out",
@@ -30,6 +30,7 @@
     "eslint-config-next": "16.2.9",
     "feed": "^5.2.1",
     "github-slugger": "^2.0.0",
+    "pagefind": "^1.6.0",
     "rehype-autolink-headings": "^7.1.0",
     "rehype-slug": "^6.0.0",
     "remark-gfm": "^4.0.1",

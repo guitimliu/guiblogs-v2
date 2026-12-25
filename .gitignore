@@ -17,6 +17,9 @@
 /.next/
 /out/
 
+# search index copy for `pnpm dev` (scripts/build-search-index.mjs)
+/public/pagefind/
+
 # content-collections
 /.content-collections/
 

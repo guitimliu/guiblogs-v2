@@ -21,6 +21,7 @@ import {
   postUrl,
   toAbsoluteHttps,
 } from "@/lib/seo";
+import { SEARCH_TYPES } from "@/lib/search";
 import { site } from "@/lib/site";
 import { decodeParam } from "@/lib/slug";
 
@@ -105,11 +106,21 @@ export default async function PostPage({
             breadcrumbSchema(schemaCrumbs),
           )}
         />
-        <header className="enter-up mb-10">
-          <h1 className="text-h3 leading-snug lg:text-h1 lg:leading-snug">
+        {/* Search (Pagefind) indexes the title and the body only; the date
+            and the kind of result (see SEARCH_TYPES) come back with each hit. */}
+        <header
+          className="enter-up mb-10"
+          data-pagefind-body
+          data-pagefind-meta={`date:${post.date}`}
+        >
+          {/* One "key:value" per attribute — Pagefind doesn't split a list. */}
+          <h1
+            className="text-h3 leading-snug lg:text-h1 lg:leading-snug"
+            data-pagefind-meta={`type:${SEARCH_TYPES.post}`}
+          >
             {post.title}
           </h1>
-          <p className="mt-5 text-caption text-ink-muted">
+          <p className="mt-5 text-caption text-ink-muted" data-pagefind-ignore>
             <Link href="/about/" className="transition-colors hover:text-ink">
               {profile.name}
             </Link>
@@ -152,6 +163,7 @@ export default async function PostPage({
 
         <div
           className="enter-up prose [--enter-delay:200ms]"
+          data-pagefind-body
           dangerouslySetInnerHTML={{ __html: post.html }}
         />
 

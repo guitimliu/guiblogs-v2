@@ -1,12 +1,16 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { SEARCH_INPUT_ID } from "@/components/search/site-search";
 import { Icon } from "@/components/ui/icon";
 import { SiteTitle } from "@/components/ui/site-title";
 import { site } from "@/lib/site";
 
 export type NavLink = { label: string; href: string; external?: boolean };
+
+const SEARCH_PATH = "/search/";
 
 const mainMenu: NavLink[] = [
   { label: "Works", href: "/works/" },
@@ -16,6 +20,7 @@ const mainMenu: NavLink[] = [
 
 export function Header({ socialLinks }: { socialLinks: NavLink[] }) {
   const [open, setOpen] = useState(false);
+  const router = useRouter();
   const [scrolled, setScrolled] = useState(false);
   const sentinel = useRef<HTMLDivElement>(null);
 
@@ -28,6 +33,27 @@ export function Header({ socialLinks }: { socialLinks: NavLink[] }) {
     observer.observe(sentinel.current);
     return () => observer.disconnect();
   }, []);
+
+  // "/" or ⌘K / Ctrl+K goes to the search page from anywhere, except while
+  // typing; already there, it puts the cursor back in the field.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      const commandK = (event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k";
+      const slash = event.key === "/" && !event.metaKey && !event.ctrlKey && !event.altKey;
+      if (!commandK && !slash) return;
+      const target = event.target as HTMLElement | null;
+      const typing =
+        !!target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName));
+      if (slash && typing) return;
+      event.preventDefault();
+      setOpen(false);
+      const field = document.getElementById(SEARCH_INPUT_ID);
+      if (field) field.focus();
+      else router.push(SEARCH_PATH);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [router]);
 
   // Lock page scroll behind the full-screen menu and close it on Escape.
   useEffect(() => {
@@ -54,26 +80,37 @@ export function Header({ socialLinks }: { socialLinks: NavLink[] }) {
       >
         <div className="mx-auto flex max-w-[1800px] items-center justify-between border-b-2 border-ink pb-4 lg:pb-5">
           <SiteTitle />
-          <button
-            type="button"
-            aria-label="開啟選單"
-            aria-expanded={open}
-            onClick={() => setOpen(true)}
-            className="cursor-pointer lg:hidden"
-          >
-            <Icon name="menu" className="size-[34px]" />
-          </button>
-          <nav aria-label="主選單" className="hidden lg:block">
-            <ul className="flex items-center gap-10 wide:gap-20">
-              {mainMenu.map((item) => (
-                <li key={item.label}>
-                  <Link href={item.href} className="link-fill block py-2 text-h3">
-                    {item.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
+          {/* Desktop: the menu, then search. Mobile: search, then the menu button. */}
+          <div className="flex items-center gap-4 lg:gap-10 wide:gap-20">
+            <nav aria-label="主選單" className="hidden lg:block">
+              <ul className="flex items-center gap-10 wide:gap-20">
+                {mainMenu.map((item) => (
+                  <li key={item.label}>
+                    <Link href={item.href} className="link-fill block py-2 text-h3">
+                      {item.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+            <Link
+              href={SEARCH_PATH}
+              aria-label="搜尋"
+              aria-keyshortcuts="/ Meta+K Control+K"
+              className="transition-opacity duration-300 hover:opacity-50"
+            >
+              <Icon name="search" className="size-[30px] lg:size-8" />
+            </Link>
+            <button
+              type="button"
+              aria-label="開啟選單"
+              aria-expanded={open}
+              onClick={() => setOpen(true)}
+              className="cursor-pointer lg:hidden"
+            >
+              <Icon name="menu" className="size-[34px]" />
+            </button>
+          </div>
         </div>
       </header>
 

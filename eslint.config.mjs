@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Generated search index (scripts/build-search-index.mjs).
+    "public/pagefind/**",
   ]),
 ]);
 

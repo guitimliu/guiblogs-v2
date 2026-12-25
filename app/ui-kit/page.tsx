@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { BlogCardList, type BlogCardData } from "@/components/ui/blog-card";
 import { BLOB_VARIANTS, GradientBlob } from "@/components/ui/gradient-blob";
 import { Icon, ICON_NAMES } from "@/components/ui/icon";
+import { InputField } from "@/components/ui/input-field";
 import { ExperienceItem, ListGroup, SkillItem } from "@/components/ui/list";
 import { Pagination } from "@/components/ui/pagination";
 import { ScrollRing } from "@/components/ui/scroll-ring";
@@ -192,6 +193,10 @@ export default function UiKitPage() {
 
       <Block title="WorkCard / WorkCardList" note="Works 列表頁用的卡片，版型同 BlogCardList：桌機兩欄交錯，手機單欄。">
         <WorkCardList list={works.slice(0, 4)} />
+      </Block>
+
+      <Block title="InputField" note="標籤加輸入框，設計稿的 Input_Field。目前用在搜尋頁。">
+        <InputField id="ui-kit-input" label="搜尋" placeholder="輸入關鍵字" className="max-w-[416px]" />
       </Block>
 
       <Block title="Pagination">
