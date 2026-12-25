@@ -17,6 +17,7 @@ export function GET() {
     "",
     "## 關於作者",
     `- [關於我](${site.url}/about/)：職涯、技能與社群連結`,
+    `- [Works](${site.url}/works/)：參與過的網站專案、演講與其他作品`,
     "",
     "## 全部文章",
   ];

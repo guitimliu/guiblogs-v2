@@ -31,6 +31,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...getAllCategories().map(({ name }) => ({
       url: `${site.url}/categories/${encodeURIComponent(name)}/`,
     })),
+    { url: `${site.url}/works/` },
     { url: `${site.url}/about/` },
   ];
 }

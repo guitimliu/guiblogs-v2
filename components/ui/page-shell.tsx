@@ -12,6 +12,7 @@ export function PageShell({
   labelHref,
   crumbs,
   heading,
+  aside,
   children,
 }: {
   /** Text inside the TitleButton, e.g. "Blog". */
@@ -20,11 +21,13 @@ export function PageShell({
   crumbs: Crumb[];
   /** Optional page <h1> shown above the content. */
   heading?: ReactNode;
+  /** Extra controls next to the TitleButton (see Section). */
+  aside?: ReactNode;
   children: ReactNode;
 }) {
   return (
     <Container className="pb-20 pt-10 lg:pb-[160px] lg:pt-[72px]">
-      <Section title={label} titleHref={labelHref} enter={false}>
+      <Section title={label} titleHref={labelHref} aside={aside} enter={false}>
         <Breadcrumbs items={crumbs} />
         {heading && (
           <h1 className="enter-up mb-10 text-h2 lg:mb-14 lg:text-h1">

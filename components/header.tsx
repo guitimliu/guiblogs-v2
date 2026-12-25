@@ -9,7 +9,7 @@ import { site } from "@/lib/site";
 export type NavLink = { label: string; href: string; external?: boolean };
 
 const mainMenu: NavLink[] = [
-  { label: "Works", href: "/#works" },
+  { label: "Works", href: "/works/" },
   { label: "Blog", href: "/blog/" },
   { label: "About", href: "/about/" },
 ];

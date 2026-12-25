@@ -5,6 +5,7 @@ import skillsJson from "@/content/data/skills.json";
 import experienceJson from "@/content/data/experience.json";
 import otherExperienceJson from "@/content/data/other-experience.json";
 import toolsJson from "@/content/data/tools.json";
+import type { WorkGroup } from "@/components/ui/work-list";
 
 export type ProfileLink = {
   label: string;
@@ -39,6 +40,23 @@ export function getWorks(): Work[] {
 
 export function getFeaturedWorks(): Work[] {
   return getWorks().filter((w) => w.featured);
+}
+
+/** Works as the UI shows them: 專案 (featured) first, then 其他. */
+export function getWorkGroups(): WorkGroup[] {
+  const works = getWorks();
+  const toItems = (list: Work[]) =>
+    list.map((work) => ({
+      name: work.title,
+      role: work.role,
+      image: work.image,
+      video: work.video,
+      url: work.url || undefined,
+    }));
+  return [
+    { label: "專案", items: toItems(works.filter((w) => w.featured)) },
+    { label: "其他", items: toItems(works.filter((w) => !w.featured)) },
+  ].filter((group) => group.items.length > 0);
 }
 
 export type TeachingItem = {

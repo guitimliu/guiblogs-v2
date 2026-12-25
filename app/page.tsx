@@ -7,27 +7,17 @@ import { ExperienceItem, ListGroup, SkillItem } from "@/components/ui/list";
 import { ScrollRing } from "@/components/ui/scroll-ring";
 import { Container, Section } from "@/components/ui/section";
 import { ToolCardList } from "@/components/ui/tool-card";
-import type { WorkGroup, WorkItem } from "@/components/ui/work-list";
 import {
   getExperience,
   getOtherExperience,
   getProfile,
   getSkills,
   getTools,
-  getWorks,
-  type Work,
+  getWorkGroups,
 } from "@/lib/data";
 import { getPublishedPosts } from "@/lib/posts";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
-
-const toWorkItem = (work: Work): WorkItem => ({
-  name: work.title,
-  role: work.role,
-  image: work.image,
-  video: work.video,
-  url: work.url || undefined,
-});
 
 // The 前端／後端／其他技能 lists are hidden for now. The data
 // (content/data/skills.json) and the markup stay; flip this to bring them back.
@@ -39,13 +29,8 @@ export default function HomePage() {
   const otherExperience = getOtherExperience();
   const skills = getSkills();
   const tools = getTools();
-  const works = getWorks();
+  const workGroups = getWorkGroups();
   const posts = getPublishedPosts().slice(0, 4);
-
-  const workGroups: WorkGroup[] = [
-    { label: "專案", items: works.filter((w) => w.featured).map(toWorkItem) },
-    { label: "其他", items: works.filter((w) => !w.featured).map(toWorkItem) },
-  ].filter((group) => group.items.length > 0);
 
   return (
     <>

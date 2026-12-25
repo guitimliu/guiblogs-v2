@@ -11,6 +11,7 @@ import { Container } from "@/components/ui/section";
 import { Tag } from "@/components/ui/tag";
 import { TitleButton } from "@/components/ui/title-button";
 import { ToolCardList } from "@/components/ui/tool-card";
+import { WorkCardList } from "@/components/ui/work-card";
 import { WorkList } from "@/components/ui/work-list";
 import { getWorks } from "@/lib/data";
 
@@ -187,6 +188,10 @@ export default function UiKitPage() {
 
       <Block title="WorkList" note="可拖曳的橫向列表，下方是 6px 的進度捲軸。">
         <WorkList list={works} />
+      </Block>
+
+      <Block title="WorkCard / WorkCardList" note="Works 列表頁用的卡片，版型同 BlogCardList：桌機兩欄交錯，手機單欄。">
+        <WorkCardList list={works.slice(0, 4)} />
       </Block>
 
       <Block title="Pagination">
