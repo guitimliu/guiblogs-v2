@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Gui Blog">
+  <!-- The site's mark: a G (Bricolage Grotesque Bold, the title typeface,
+       as outlines) on the page's own background — the orange and green
+       glows of backgroundOne/Two.svg over white — with the rounded corners
+       of the title boxes. -->
+  <defs>
+    <clipPath id="box"><rect width="512" height="512" rx="112"/></clipPath>
+    <radialGradient id="warm" cx="0.08" cy="0.62" r="0.85">
+      <stop offset="0" stop-color="#FF7A2E"/>
+      <stop offset="0.45" stop-color="#FFC36B" stop-opacity="0.75"/>
+      <stop offset="1" stop-color="#E4FF3F" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="cool" cx="0.98" cy="0.72" r="0.8">
+      <stop offset="0" stop-color="#52FF7A"/>
+      <stop offset="0.5" stop-color="#7DFFD0" stop-opacity="0.7"/>
+      <stop offset="1" stop-color="#3FF3FF" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <g clip-path="url(#box)">
+    <rect width="512" height="512" fill="#ffffff"/>
+    <rect width="512" height="512" fill="url(#warm)"/>
+    <rect width="512" height="512" fill="url(#cool)"/>
+  </g>
+  <path d="M245.1 406Q209.7 406 181.5 389.8Q153.4 373.6 137.2 341Q121.1 308.4 121.1 259Q121.1 223 130.2 194.7Q139.3 166.5 157.6 146.7Q175.9 126.9 202.5 116.4Q229.1 106 264 106Q290.3 106 311.6 112.1Q333 118.1 348.8 129.5Q364.5 140.9 373.5 156.8Q382.4 172.7 383.3 192.7L323.9 210.8Q323.2 192.8 314.6 181Q306 169.3 292 163.3Q278.1 157.3 261.5 157.3Q237.8 157.3 221.2 167.9Q204.6 178.5 195.7 200.6Q186.8 222.7 186.8 256.4Q186.8 282 192 300.8Q197.1 319.5 207 331.7Q216.9 343.8 230.8 349.7Q244.7 355.6 262.8 355.6Q282.4 355.6 296.6 349.2Q310.7 342.8 319.2 329.5Q327.7 316.2 328.6 295.7H273.8V250.4H390.9V303.1V400H346.6L348.2 326.4H340Q332.9 352.5 321.1 370.2Q309.2 388 290.7 397Q272.2 406 245.1 406Z" fill="#111111"/>
+</svg>
