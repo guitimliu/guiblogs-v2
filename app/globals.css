@@ -160,6 +160,8 @@ body {
    rows past the eighth come in together with it. Rows that also carry
    data-enter-on-view wait for the scroll, and enter-on-view.tsx sets their
    delay itself so they queue up in the order they arrive. */
+/* Card grids ([data-enter-rows]) come in a row of cards at a time; that
+   timing is all in enter-on-view.tsx. */
 .enter-each > * {
   --enter-delay: calc(var(--enter-base, 0ms) + var(--enter-i, 0) * 80ms);
 }

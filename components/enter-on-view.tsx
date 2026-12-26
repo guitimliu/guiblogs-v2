@@ -22,6 +22,13 @@ const ROW_WAIT_MAX_MS = 250;
 // A row takes less time to come in than a block (650ms in globals.css),
 // which is paced for something seen once, not for row after row.
 const ROW_FADE_MS = 400;
+// Card grids ([data-enter-rows]): the gap between two rows of cards and the
+// longest a row waits for the rows above it, both before --enter-stagger.
+// Wider than a list's: a row of cards is a bigger thing to take in.
+const CARD_ROW_STEP_MS = 150;
+// The gap between two cards of the same row (left, then right).
+const CARD_STEP_MS = 120;
+const CARD_ROW_WAIT_MAX_MS = 450;
 
 /** A CSS time as written or as minified: "220ms", ".22s". */
 function toMs(value: string): number {
@@ -38,6 +45,13 @@ function toMs(value: string): number {
  *
  * Fast scrolling: rows of a list queue up only so far (ROW_WAIT_MAX_MS), and
  * whatever was scrolled past without playing is shown as it is.
+ *
+ * Card grids: blocks inside a [data-enter-rows] list come in a row at a time.
+ * Cards that sit side by side are set off together, as soon as the first of
+ * them reaches the line (the right column sits lower and would otherwise
+ * lag), and come in one after the other, left to right; each row starts one
+ * step after the last card of the row above it. --enter-base on the list
+ * is the wait before its first row.
  *
  * With data-enter-images the block first waits (at most IMAGE_WAIT_MS) for
  * its images to decode, so it doesn't fade in around empty frames.
@@ -66,17 +80,88 @@ export function EnterOnView() {
     const queues = new Map<Element, number>();
 
     const observers = new Map<number, IntersectionObserver>();
+    /** Resolves when the blocks' images are decoded, or after IMAGE_WAIT_MS. */
+    const imagesReady = (group: HTMLElement[]) => {
+      const images = group
+        .filter((block) => block.hasAttribute("data-enter-images"))
+        .flatMap((block) => Array.from(block.querySelectorAll("img")))
+        .map((img) => img.decode().catch(() => {}));
+      if (!images.length) return Promise.resolve();
+      return Promise.race([
+        Promise.all(images).then(() => {}),
+        new Promise<void>((resolve) => setTimeout(resolve, IMAGE_WAIT_MS)),
+      ]);
+    };
     const enter = (block: HTMLElement) => {
       observers.forEach((observer) => observer.unobserve(block));
       const mark = () => block.setAttribute("data-entered", "");
       if (!block.hasAttribute("data-enter-images")) return mark();
-      const images = Array.from(block.querySelectorAll("img")).map((img) =>
-        img.decode().catch(() => {}),
-      );
-      Promise.race([
-        Promise.all(images),
-        new Promise((resolve) => setTimeout(resolve, IMAGE_WAIT_MS)),
-      ]).then(mark);
+      imagesReady([block]).then(mark);
+    };
+
+    // Card grids. A row is the cards whose grid cells share a top edge
+    // (offsetTop: the layout position, before the right column's offset), so
+    // it is two cards on desktop and one on mobile without asking which.
+    const rowTop = (block: HTMLElement, list: HTMLElement) => {
+      let cell = block;
+      while (cell.parentElement && cell.parentElement !== list) cell = cell.parentElement;
+      return cell.offsetTop;
+    };
+    // Rows already taken, waiting for their images.
+    const claimed = new WeakSet<HTMLElement>();
+    // Per card grid: the rows before this one have started. Rows wait for it,
+    // so a row with slow images can't be overtaken by the row below.
+    const turns = new Map<HTMLElement, Promise<void>>();
+    const enterRows = (list: HTMLElement, rows: HTMLElement[][]) => {
+      const cards = rows.flat();
+      cards.forEach((card) => {
+        claimed.add(card);
+        observers.forEach((observer) => observer.unobserve(card));
+      });
+      const start = () => {
+        const now = clock();
+        const styles = getComputedStyle(list);
+        const stagger = parseFloat(styles.getPropertyValue("--enter-stagger")) || 1;
+        // What is left of the header's part of the opening (--intro-wait
+        // counts from the moment the curtain opens).
+        const hold = Math.max(0, toMs(styles.getPropertyValue("--intro-wait")) - now);
+        const head = list.querySelector("[data-enter-on-view]");
+        let opened: number | null = null;
+        rows.forEach((row) => {
+          const base = row.some((card) => card === head)
+            ? toMs(styles.getPropertyValue("--enter-base")) * stagger
+            : 0;
+          const earliest = now + base + hold;
+          opened ??= earliest;
+          const first = opened;
+          const at = Math.min(
+            Math.max(earliest, queues.get(list) ?? 0),
+            Math.max(earliest, opened + CARD_ROW_WAIT_MAX_MS * stagger),
+          );
+          const step = CARD_STEP_MS * stagger;
+          queues.set(list, at + (row.length - 1) * step + CARD_ROW_STEP_MS * stagger);
+          row.forEach((card, k) => {
+            card.style.animationDelay = `${Math.round(at + k * step - now)}ms`;
+            // Once it has played, keep only the wait for the rows that came
+            // in with it: if the grid is hidden and shown again (the Works
+            // tabs) the animation replays, row by row but without the
+            // opening waits.
+            // Never longer than the delay it played with, which would put a
+            // finished animation back in its active phase.
+            const settle = (event: AnimationEvent) => {
+              if (event.target !== card) return;
+              card.removeEventListener("animationend", settle);
+              card.removeEventListener("animationcancel", settle);
+              card.style.animationDelay = `${Math.round(at + k * step - first)}ms`;
+            };
+            card.addEventListener("animationend", settle);
+            card.addEventListener("animationcancel", settle);
+            card.setAttribute("data-entered", "");
+          });
+        });
+      };
+      const turn = Promise.all([turns.get(list), imagesReady(cards)]).then(start);
+      turns.set(list, turn);
     };
     const onIntersect: IntersectionObserverCallback = (entries) => {
       const arrived = entries
@@ -120,7 +205,36 @@ export function EnterOnView() {
           row.style.animationDelay = `${Math.round(start - now)}ms`;
           row.style.animationDuration = `${ROW_FADE_MS}ms`;
         });
-      arrived.forEach(enter);
+      // Cards of a [data-enter-rows] grid: whichever card of a row arrives
+      // first brings the rest of its row with it.
+      const grids = new Map<HTMLElement, Set<number>>();
+      const single: HTMLElement[] = [];
+      arrived.forEach((block) => {
+        const list = block.closest<HTMLElement>("[data-enter-rows]");
+        if (!list) return single.push(block);
+        if (claimed.has(block)) return;
+        if (!grids.has(list)) grids.set(list, new Set());
+        grids.get(list)!.add(rowTop(block, list));
+      });
+      grids.forEach((tops, list) => {
+        const rows = new Map<number, HTMLElement[]>();
+        list
+          .querySelectorAll<HTMLElement>("[data-enter-on-view]:not([data-entered])")
+          .forEach((card) => {
+            if (claimed.has(card)) return;
+            const top = rowTop(card, list);
+            if (!tops.has(top)) return;
+            if (!rows.has(top)) rows.set(top, []);
+            rows.get(top)!.push(card);
+          });
+        enterRows(
+          list,
+          Array.from(rows.entries())
+            .sort((a, b) => a[0] - b[0])
+            .map(([, row]) => row),
+        );
+      });
+      single.forEach(enter);
       // Blocks and rows that were scrolled past before they could play (a
       // fast scroll, a jump down the page, a restored scroll position; the
       // observer reports none of these) are simply there: no animation
@@ -128,6 +242,9 @@ export function EnterOnView() {
       if (arrived.length) {
         blocks.forEach((block) => {
           if (block.hasAttribute("data-entered")) return;
+          // Not laid out (a hidden Works tab): nothing was scrolled past,
+          // it plays when it is shown.
+          if (!block.getClientRects().length) return;
           if (block.getBoundingClientRect().bottom > 0) return;
           observers.forEach((observer) => observer.unobserve(block));
           block.setAttribute("data-enter-skip", "");

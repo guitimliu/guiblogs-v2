@@ -80,6 +80,7 @@ export function BlogCard({ data }: { data: BlogCardData }) {
 /**
  * Two staggered columns on desktop (the right one sits 60px lower), a single
  * column on mobile. Cards keep reading order: left, right, left, right…
+ * They come in a row at a time (data-enter-rows, see enter-on-view.tsx).
  */
 export function BlogCardList({
   list,
@@ -91,7 +92,10 @@ export function BlogCardList({
   cursorLabel?: string;
 }) {
   return (
-    <div className="grid grid-cols-1 gap-10 lg:grid-cols-2 lg:gap-x-6 lg:gap-y-6 lg:pb-[60px]">
+    <div
+      data-enter-rows
+      className="grid grid-cols-1 gap-10 lg:grid-cols-2 lg:gap-x-6 lg:gap-y-6 lg:pb-[60px]"
+    >
       {list.map((item, i) => (
         <div
           key={item.href}
@@ -102,7 +106,7 @@ export function BlogCardList({
           <div
             data-enter-on-view
             data-enter-images
-            className={`enter-up ${i % 2 === 1 ? "lg:[--enter-delay:120ms]" : ""}`}
+            className="enter-up"
           >
             {cursorLabel ? (
               <CursorLabel label={cursorLabel}>

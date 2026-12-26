@@ -2,9 +2,6 @@ import type { CSSProperties } from "react";
 import { LazyVideo } from "@/components/ui/lazy-video";
 import type { WorkItem } from "@/components/ui/work-list";
 
-// Cards that can be on screen when the page opens (two rows on desktop).
-const FIRST_SCREEN = 4;
-
 /**
  * Thumbnail, name and role of one work — the same content as a slide in
  * WorkList, laid out like a BlogCard. The whole card is one outbound link.
@@ -48,19 +45,24 @@ export function WorkCard({ data }: { data: WorkItem }) {
 
 /**
  * The BlogCardList grid for works: two staggered columns on desktop (the
- * right one sits 60px lower), a single column on mobile.
+ * right one sits 60px lower), a single column on mobile. Cards come in a
+ * row at a time (data-enter-rows, see enter-on-view.tsx).
  */
 export function WorkCardList({
   list,
   lead = 0,
 }: {
   list: WorkItem[];
-  /** Extra wait (ms) for the cards on the first screen, so they can follow
-      something else on the page. Later cards enter as they scroll in. */
+  /** Extra wait (ms) before the first row, so the cards can follow something
+      else on the page. Later rows enter as they scroll in. */
   lead?: number;
 }) {
   return (
-    <div className="grid grid-cols-1 gap-10 lg:grid-cols-2 lg:gap-x-6 lg:gap-y-6 lg:pb-[60px]">
+    <div
+      data-enter-rows
+      className="grid grid-cols-1 gap-10 lg:grid-cols-2 lg:gap-x-6 lg:gap-y-6 lg:pb-[60px]"
+      style={{ "--enter-base": `${lead}ms` } as CSSProperties}
+    >
       {list.map((item, i) => (
         <div
           key={item.name}
@@ -68,16 +70,7 @@ export function WorkCardList({
         >
           {/* The stagger offset and the enter animation both use `translate`,
               so they live on separate elements (as in BlogCardList). */}
-          <div
-            data-enter-on-view
-            data-enter-images
-            className={`enter-up [--enter-delay:var(--enter-lead)] ${
-              i % 2 === 1 ? "lg:[--enter-delay:calc(var(--enter-lead)+120ms)]" : ""
-            }`}
-            style={
-              { "--enter-lead": `${i < FIRST_SCREEN ? lead : 0}ms` } as CSSProperties
-            }
-          >
+          <div data-enter-on-view data-enter-images className="enter-up">
             <WorkCard data={item} />
           </div>
         </div>

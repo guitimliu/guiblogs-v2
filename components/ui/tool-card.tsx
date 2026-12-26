@@ -70,13 +70,9 @@ export function ToolCard({ data, index }: { data: ToolCardData; index: number })
 
 export function ToolCardList({ list }: { list: ToolCardData[] }) {
   return (
-    <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+    <div data-enter-rows className="grid grid-cols-1 gap-6 lg:grid-cols-2">
       {list.map((item, i) => (
-        <div
-          key={item.url}
-          data-enter-on-view
-          className={`enter-up ${i % 2 === 1 ? "lg:[--enter-delay:120ms]" : ""}`}
-        >
+        <div key={item.url} data-enter-on-view className="enter-up">
           <ToolCard data={item} index={i} />
         </div>
       ))}
