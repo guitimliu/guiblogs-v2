@@ -59,6 +59,13 @@ export function getAllCategories(): Taxonomy[] {
   return collectTaxonomy((post) => post.categories);
 }
 
+/** The categories with the most posts, largest first (ties by name). */
+export function getTopCategories(limit: number): Taxonomy[] {
+  return getAllCategories()
+    .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name))
+    .slice(0, limit);
+}
+
 export function getPostsByTag(tag: string): Post[] {
   return getPublishedPosts().filter((post) => post.tags.includes(tag));
 }

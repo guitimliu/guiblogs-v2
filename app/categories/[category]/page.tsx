@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { CategoryNav } from "@/components/blog/category-nav";
 import { JsonLd } from "@/components/json-ld";
 import { BlogCardList, postToCard } from "@/components/ui/blog-card";
 import { PageShell } from "@/components/ui/page-shell";
@@ -57,6 +58,7 @@ export default async function CategoryPage({
       labelHref="/categories/"
       crumbs={schemaCrumbs}
       heading={`${name}`}
+      aside={<CategoryNav variant="column" className="hidden lg:block" active={name} />}
     >
       <JsonLd
         data={jsonLdGraph(
@@ -64,6 +66,9 @@ export default async function CategoryPage({
           breadcrumbSchema(schemaCrumbs),
         )}
       />
+      {/* Small screens: the categories in a row above the list; from lg
+          they are the column under the title (aside). */}
+      <CategoryNav variant="row" className="enter-up mb-8 lg:hidden" active={name} />
       <BlogCardList list={posts.map(postToCard)} />
     </PageShell>
   );

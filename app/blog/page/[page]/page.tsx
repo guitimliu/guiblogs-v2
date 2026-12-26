@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { CategoryNav } from "@/components/blog/category-nav";
 import { JsonLd } from "@/components/json-ld";
 import { BlogCardList, postToCard } from "@/components/ui/blog-card";
 import { PageShell } from "@/components/ui/page-shell";
@@ -49,7 +50,12 @@ export default async function BlogPagePage({
     { name: `第 ${current} 頁`, url: pageUrl },
   ];
   return (
-    <PageShell label="Blog" labelHref="/blog/" crumbs={schemaCrumbs}>
+    <PageShell
+      label="Blog"
+      labelHref="/blog/"
+      crumbs={schemaCrumbs}
+      aside={<CategoryNav variant="column" className="hidden lg:block" />}
+    >
       <JsonLd
         data={jsonLdGraph(
           collectionPageSchema({ name: `Blog — 第 ${current} 頁`, url: pageUrl }),
@@ -57,6 +63,9 @@ export default async function BlogPagePage({
         )}
       />
       <h1 className="sr-only">Blog — 第 {current} 頁</h1>
+      {/* Small screens: the categories in a row above the list; from lg
+          they are the column under the title (aside). */}
+      <CategoryNav variant="row" className="enter-up mb-8 lg:hidden" />
       <BlogCardList list={getPostsPage(current).map(postToCard)} />
       <Pagination current={current} total={getTotalPages()} basePath={site.blogBasePath} />
     </PageShell>
