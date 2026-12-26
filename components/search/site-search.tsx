@@ -360,7 +360,7 @@ export function SiteSearch() {
             <button
               type="submit"
               aria-label="搜尋"
-              className="absolute right-4 top-1/2 flex size-10 -translate-y-1/2 cursor-pointer items-center justify-center transition-opacity duration-300 hover:opacity-50"
+              className="absolute right-1 top-1/2 flex size-10 -translate-y-1/2 cursor-pointer items-center justify-center transition-opacity duration-300 hover:opacity-50"
             >
               <Icon name="search" className="size-6" />
             </button>

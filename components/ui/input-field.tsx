@@ -1,8 +1,10 @@
 import type { InputHTMLAttributes, ReactNode, Ref } from "react";
 
 /**
- * Labelled text input — the Input_Field component of the design file: an H6
- * label over a 48px white field with a hairline border and the field radius.
+ * Labelled text input: an H6 label over a line to write on. No box and no
+ * fill — the field is the site's 2px rule (the one under the header and over
+ * the table of contents), faint until it is in use, with the text set in H5
+ * like the links around the site.
  */
 export function InputField({
   label,
@@ -41,8 +43,8 @@ export function InputField({
       <div ref={fieldRef} className={`relative ${fieldClassName}`}>
         <input
           id={id}
-          className={`block h-12 w-full rounded-field border border-ink-10 bg-paper px-4 text-h6 text-ink outline-none transition-colors duration-300 placeholder:text-ink-30 focus:border-ink [&::-webkit-search-cancel-button]:appearance-none ${
-            trailing ? "pr-14" : ""
+          className={`block h-12 w-full appearance-none rounded-none border-0 border-b-2 border-ink-30 bg-transparent px-0 text-h5 text-ink outline-none transition-colors duration-300 placeholder:font-normal placeholder:text-ink-30 hover:border-ink focus:border-ink not-placeholder-shown:border-ink [&::-webkit-search-cancel-button]:appearance-none ${
+            trailing ? "pr-12" : ""
           }`}
           {...input}
         />
