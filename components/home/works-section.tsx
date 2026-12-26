@@ -8,7 +8,7 @@ import { WorkList, WorkTabs, type WorkGroup } from "@/components/ui/work-list";
 /** Works block: the category tabs live in the title column, the slider beside it. */
 export function WorksSection({ groups }: { groups: WorkGroup[] }) {
   const [active, setActive] = useState(0);
-  // The strip runs in from its far end only the first time; after a tab
+  // The strip runs in from its middle only the first time; after a tab
   // switch the works just settle into place (WorkList, `entrance`).
   const [switched, setSwitched] = useState(false);
   if (!groups.length) return null;
@@ -18,8 +18,8 @@ export function WorksSection({ groups }: { groups: WorkGroup[] }) {
       id="works"
       title="Works"
       titleHref="/works/"
-      // The strip arrives on its own (WorkList runs it back from its far
-      // end), so the content column doesn't fade up. The line sits past the point where
+      // The strip arrives on its own (WorkList runs it back from its
+      // middle), so the content column doesn't fade up. The line sits past the point where
       // RevealBlock starts turning this half of the page from black to grey
       // (65% for the block = ~78% for this section), so the slides don't
       // arrive in the dark.

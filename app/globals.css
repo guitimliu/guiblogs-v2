@@ -208,10 +208,11 @@ body {
     calc(var(--enter-delay, 0ms) * var(--enter-stagger) + var(--intro-wait, 0ms)) backwards;
 }
 
-/* The works strip, first time: it is already full, showing its far end,
+/* The works strip, first time: it is already full, showing its middle,
    and runs back to the first work, so there is never an empty strip.
    --rewind-from is how far that is (work-list.tsx measures it). `translate`
-   is its own property, so it adds to the transform the slider sets. */
+   is its own property, so it adds to the transform the slider sets. The
+   scrollbar's handle takes the same class, with its own distance. */
 .enter-rewind {
   animation: enter-rewind 1600ms cubic-bezier(0.3, 0.75, 0.2, 1)
     calc(var(--enter-delay, 0ms) * var(--enter-stagger) + var(--intro-wait, 0ms)) backwards;

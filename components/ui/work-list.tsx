@@ -58,8 +58,8 @@ export function WorkTabs({
  * Horizontal, draggable strip of works with a thin progress scrollbar.
  *
  * How it arrives: "rewind" (the default, for the first time it is seen) —
- * the strip is already full, showing its last works, and runs back to the
- * first; "rise" (after a tab switch) — the works come up a short way,
+ * the strip is already full, showing the works half-way along, and runs
+ * back to the first; "rise" (after a tab switch) — the works come up a short way,
  * one after the other, like everything else on the site, without crossing
  * the screen again.
  */
@@ -81,8 +81,19 @@ export function WorkList({
       onSwiper={(swiper) => {
         if (entrance !== "rewind") return;
         // maxTranslate is negative: the offset that shows the last slide.
-        swiper.wrapperEl.style.setProperty("--rewind-from", `${swiper.maxTranslate()}px`);
+        // Half of it is the middle of the strip, where the run starts.
+        swiper.wrapperEl.style.setProperty("--rewind-from", `${swiper.maxTranslate() / 2}px`);
         swiper.wrapperEl.classList.add("enter-rewind");
+        // The scrollbar's handle makes the same trip: it starts half-way
+        // along its track and comes back with the strip.
+        const { el: track, dragEl: handle } = swiper.scrollbar;
+        if (track && handle) {
+          handle.style.setProperty(
+            "--rewind-from",
+            `${(track.offsetWidth - handle.offsetWidth) / 2}px`,
+          );
+          handle.classList.add("enter-rewind");
+        }
       }}
     >
       {list.map((item, i) => (
