@@ -40,16 +40,21 @@ export function BlogCard({ data }: { data: BlogCardData }) {
             className="size-full object-cover transition-transform duration-300 group-hover:scale-105"
           />
         ) : (
-          <div className="relative flex size-full items-end overflow-hidden rounded-field border-2 border-ink bg-paper p-4 lg:p-6">
-            <GradientBlob
-              variant={blobVariantFor(data.href)}
-              className="-left-[10%] -top-[30%] h-[110%] w-[70%] transition-transform duration-300 group-hover:scale-110"
-            />
-            {data.label && (
-              <span className="relative text-h4 lg:text-h2 lg:font-normal">
-                {data.label}
-              </span>
-            )}
+          <div className="relative size-full overflow-hidden rounded-field border-2 border-ink bg-paper">
+            {/* The frame stays put and what is in it grows, like a photo
+                cover does. The cloud is blurred, so its own growth barely
+                shows: the label moving with it is what the eye catches. */}
+            <div className="absolute inset-0 flex items-end p-4 transition-transform duration-300 group-hover:scale-105 lg:p-6">
+              <GradientBlob
+                variant={blobVariantFor(data.href)}
+                className="-left-[10%] -top-[30%] h-[110%] w-[70%] transition-transform duration-300 group-hover:scale-110"
+              />
+              {data.label && (
+                <span className="relative text-h4 lg:text-h2 lg:font-normal">
+                  {data.label}
+                </span>
+              )}
+            </div>
           </div>
         )}
       </div>
