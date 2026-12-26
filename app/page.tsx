@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Portrait } from "@/components/home/portrait";
 import { RevealBlock } from "@/components/home/reveal-block";
 import { WorksSection } from "@/components/home/works-section";
 import { BlogCardList, postToCard } from "@/components/ui/blog-card";
 import { ExperienceItem, ListGroup, SkillItem } from "@/components/ui/list";
-import { CursorLabel } from "@/components/ui/cursor-label";
 import { ScrollRing } from "@/components/ui/scroll-ring";
 import { Container, Section } from "@/components/ui/section";
 import { ToolCardList } from "@/components/ui/tool-card";
@@ -38,23 +38,9 @@ export default function HomePage() {
       {/* Intro: the portrait stays put on desktop while the lists scroll by */}
       <Container className="flex flex-col items-center gap-12 pb-20 pt-12 lg:flex-row lg:items-start lg:justify-center lg:gap-[134px] lg:pb-[144px] lg:pt-[133px]">
         <div className="enter-up relative shrink-0 lg:sticky lg:top-[225px]">
-          {/* The portrait leads to the About page; over it the pointer
-              becomes an "About" label. */}
-          <CursorLabel label="About">
-            <Link href="/about/" draggable={false} className="block">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={profile.avatar}
-                alt={`關於${profile.name}`}
-                width={416}
-                height={448}
-                data-curtain-follow
-                // No ghost image following the mouse when it is pressed and moved.
-                draggable={false}
-                className="h-[282px] w-[263px] rounded-[40%_60%_56%_44%/46%_50%_50%_54%] object-cover lg:h-[448px] lg:w-[416px]"
-              />
-            </Link>
-          </CursorLabel>
+          {/* The portrait leads to the About page; over Christmas it opens
+              a music box instead (components/home/portrait.tsx). */}
+          <Portrait src={profile.avatar} name={profile.name} />
           <div className="absolute -bottom-[60px] -left-10 hidden lg:block">
             <ScrollRing curtainTarget className="size-[160px]" />
           </div>

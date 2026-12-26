@@ -484,6 +484,379 @@ html[data-intro] .intro-nav::before {
   }
 }
 
+/* ---- Christmas music box (components/home/portrait.tsx) ----
+   html[data-music-box] is set by the boot script from 1 Dec to 3 Jan. */
+.music-box-badge {
+  position: absolute;
+  top: 6%;
+  right: 6%;
+  display: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--color-ink);
+  color: var(--color-paper);
+  pointer-events: none;
+}
+
+html[data-music-box] .music-box-badge {
+  display: grid;
+}
+
+/* The dialog is the whole screen: dark layer, snow, then the card standing
+   in its gift box. Nothing is ever drawn in front of the player. */
+.music-box {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 16px;
+  overflow: auto;
+  border: 0;
+  background: rgb(17 17 17 / 0.62);
+  color: var(--color-ink);
+}
+
+.music-box[open] {
+  display: flex;
+  animation: music-box-fade 300ms;
+}
+
+.music-box::backdrop {
+  background: none;
+}
+
+.music-box-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  /* Narrower on a short screen, so that the whole player fits in it. */
+  width: min(640px, 100%, max(320px, (100dvh - 190px) * 1.6));
+  /* Centred, and still reachable by scrolling if it is taller than the screen. */
+  margin: auto;
+}
+
+.music-box-card {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  /* Room for the box to overlap: the card stands inside it. */
+  padding-bottom: 60px;
+  border-radius: var(--radius-card);
+  /* Not plain white: a wash of the site's own colours in two corners. */
+  background:
+    radial-gradient(60% 70% at 0% 0%, rgb(255 173 49 / 0.3), transparent 70%),
+    radial-gradient(60% 70% at 100% 100%, rgb(0 255 194 / 0.26), transparent 70%),
+    var(--color-paper);
+  transform-origin: 50% 100%;
+  /* In its place from the start, so that the gift does not move when it
+     appears; unseen (and out of the tab order) until the gift is opened. */
+  visibility: hidden;
+}
+
+.music-box[data-state="open"] .music-box-card {
+  visibility: visible;
+  animation: music-box-card 650ms cubic-bezier(0.22, 1, 0.36, 1) 600ms backwards;
+}
+
+/* A string of lights: each span is one dip of the wire with a bulb at the
+   bottom of it. */
+.music-box-lights {
+  display: flex;
+  margin: -2px -4px 0;
+}
+
+.music-box-lights span {
+  position: relative;
+  flex: 1;
+  height: 16px;
+  border-bottom: 2px solid var(--color-ink);
+  border-radius: 0 0 50% 50% / 0 0 100% 100%;
+}
+
+.music-box-lights span::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: 10px;
+  height: 13px;
+  margin-left: -5px;
+  border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+  background: var(--color-blob-1a);
+  animation: music-box-light 2.4s ease-in-out infinite;
+}
+
+.music-box-lights span:nth-child(4n + 2)::after {
+  background: var(--color-blob-3a);
+  animation-delay: -0.6s;
+}
+
+.music-box-lights span:nth-child(4n + 3)::after {
+  background: var(--color-blob-2b);
+  animation-delay: -1.2s;
+}
+
+.music-box-lights span:nth-child(4n + 4)::after {
+  background: var(--color-blob-3b);
+  animation-delay: -1.8s;
+}
+
+.music-box-gift {
+  position: relative;
+  z-index: 1;
+  width: min(400px, 78%);
+  height: 104px;
+  margin-top: -36px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  animation: music-box-gift 450ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.music-box-gift:disabled {
+  cursor: default;
+}
+
+.music-box-gift:focus-visible {
+  outline: 2px solid var(--color-paper);
+  outline-offset: 12px;
+}
+
+/* What opening it does, said before it is opened. */
+.music-box-note {
+  position: absolute;
+  top: calc(100% + 20px);
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: var(--color-paper);
+  animation: music-box-fade 400ms 300ms backwards;
+}
+
+.music-box[data-state="open"] .music-box-note {
+  display: none;
+}
+
+/* Box and lid: the site's black, with a ribbon in its orange-to-yellow. */
+.music-box-body,
+.music-box-lid {
+  position: absolute;
+  left: 0;
+  right: 0;
+  background:
+    linear-gradient(90deg, var(--color-blob-1a), var(--color-blob-1b)) center / 28px 100% no-repeat,
+    var(--color-ink);
+}
+
+.music-box-body {
+  inset-block: 0;
+  border-radius: 0 0 14px 14px;
+}
+
+.music-box-lid {
+  top: -26px;
+  left: -10px;
+  right: -10px;
+  height: 28px;
+  border-radius: 8px;
+  transition: rotate 300ms cubic-bezier(0.22, 1, 0.36, 1), translate 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.music-box-gift:enabled:hover .music-box-lid {
+  translate: 0 -5px;
+  rotate: -2deg;
+}
+
+/* Opened: the lid tips off to the side and is gone before the card starts
+   to rise. It never passes over the player, and takes no clicks. */
+.music-box[data-state="open"] .music-box-lid {
+  visibility: hidden;
+  opacity: 0;
+  translate: 90px 30px;
+  rotate: 14deg;
+  pointer-events: none;
+  transition: none;
+  animation: music-box-lid 650ms cubic-bezier(0.45, 0, 0.3, 1) backwards;
+}
+
+/* The bow, two loops on top of the lid. */
+.music-box-lid::before,
+.music-box-lid::after {
+  content: "";
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  width: 30px;
+  height: 22px;
+  border: 6px solid var(--color-blob-1a);
+  border-radius: 60% 60% 10% 60%;
+  translate: -100% 2px;
+}
+
+.music-box-lid::after {
+  border-radius: 60% 60% 60% 10%;
+  translate: 0 2px;
+}
+
+.music-box-snow {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.music-box-snow span {
+  position: absolute;
+  top: -12px;
+  width: var(--snow-size);
+  height: var(--snow-size);
+  border-radius: 50%;
+  background: var(--color-paper);
+  opacity: 0.85;
+  animation: music-box-snow linear infinite;
+}
+
+@keyframes music-box-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes music-box-gift {
+  from {
+    opacity: 0;
+    scale: 0.6;
+    translate: 0 24px;
+  }
+}
+
+@keyframes music-box-light {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@keyframes music-box-lid {
+  from,
+  10% {
+    visibility: visible;
+    opacity: 1;
+    translate: 0 0;
+    rotate: 0deg;
+  }
+  60% {
+    visibility: visible;
+    opacity: 1;
+    translate: 20px -34px;
+    rotate: 8deg;
+  }
+}
+
+@keyframes music-box-card {
+  from {
+    opacity: 0;
+    scale: 0.15;
+    translate: 0 30%;
+  }
+}
+
+@keyframes music-box-snow {
+  to {
+    translate: var(--snow-drift) calc(100dvh + 24px);
+  }
+}
+
+/* ---- Closing: the opening in reverse, and quicker. The player is already
+   gone (portrait.tsx takes it out first), so the lid comes back over an
+   empty card. Times add up to CLOSE_MS in portrait.tsx. ---- */
+.music-box[data-state="closing"] {
+  animation: music-box-out 250ms forwards;
+}
+
+.music-box[data-state="closing"][data-from="open"] {
+  animation-delay: 450ms;
+}
+
+.music-box[data-state="closing"] .music-box-note {
+  display: none;
+}
+
+.music-box[data-state="closing"][data-from="open"] .music-box-card {
+  visibility: visible;
+  animation: music-box-card-out 320ms cubic-bezier(0.64, 0, 0.78, 0) forwards;
+}
+
+.music-box[data-state="closing"][data-from="open"] .music-box-lid {
+  transition: none;
+  animation: music-box-lid-in 280ms cubic-bezier(0.22, 1, 0.36, 1) 180ms backwards;
+}
+
+@keyframes music-box-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes music-box-card-out {
+  to {
+    opacity: 0;
+    scale: 0.15;
+    translate: 0 30%;
+  }
+}
+
+@keyframes music-box-lid-in {
+  from {
+    opacity: 0;
+    translate: 60px -40px;
+    rotate: 12deg;
+  }
+}
+
+/* Too short for both (a phone held sideways): the gift alone, then the
+   card alone. */
+@media (max-height: 620px) {
+  .music-box-card {
+    display: none;
+    padding-bottom: 20px;
+  }
+  .music-box-gift {
+    margin-top: 0;
+  }
+  .music-box[data-state="open"] .music-box-card,
+  .music-box[data-state="closing"][data-from="open"] .music-box-card {
+    display: block;
+  }
+  .music-box[data-state="open"] .music-box-gift,
+  .music-box[data-state="closing"][data-from="open"] .music-box-gift {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .music-box[open],
+  .music-box[data-state="open"] .music-box-card,
+  .music-box-gift,
+  .music-box-note,
+  .music-box-lights span::after,
+  .music-box[data-state="open"] .music-box-lid {
+    animation: none;
+  }
+  .music-box-snow {
+    display: none;
+  }
+}
+
 /* ---- Works slider scrollbar (Swiper) ---- */
 .work-list .swiper-scrollbar.swiper-scrollbar-horizontal {
   position: static;

@@ -24,7 +24,8 @@
 # - Content-Security-Policy-Report-Only: NOT enforced. The browser only
 #   logs what the policy would block (DevTools console). Once that log has
 #   stayed empty across the site, rename it to Content-Security-Policy.
-#   Sources: the page itself; Google Analytics; Disqus comments; images and
+#   Sources: the page itself; Google Analytics; Disqus comments; the YouTube
+#   player in the Christmas music box (a frame, nothing else); images and
 #   video over HTTPS from anywhere (posts embed imgur and others);
 #   'unsafe-inline' for the boot script, JSON-LD and Shiki's inline styles;
 #   'wasm-unsafe-eval' for the search index (Pagefind runs as WebAssembly).
@@ -33,4 +34,4 @@
   Strict-Transport-Security: max-age=31536000
   X-Frame-Options: DENY
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()
-  Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://www.googletagmanager.com https://*.disqus.com https://*.disquscdn.com; style-src 'self' 'unsafe-inline' https://*.disquscdn.com; img-src 'self' data: https:; media-src 'self' https:; font-src 'self' data:; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://*.disqus.com; frame-src https://disqus.com https://*.disqus.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://www.googletagmanager.com https://*.disqus.com https://*.disquscdn.com; style-src 'self' 'unsafe-inline' https://*.disquscdn.com; img-src 'self' data: https:; media-src 'self' https:; font-src 'self' data:; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://*.disqus.com; frame-src https://disqus.com https://*.disqus.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'

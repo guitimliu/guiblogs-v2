@@ -46,7 +46,12 @@ const deferCjkCss = process.env.NODE_ENV === "production";
 // results only exist in the browser, so the static page is short and the
 // footer is on screen; data-search-query keeps the room for them from the
 // first paint (globals.css), or the footer would jump away as they arrive.
-const bootScript = `(function(){var r=document.documentElement;try{history.scrollRestoration="manual"}catch(e){}if(!location.hash)scrollTo(0,0);r.dataset.js="";if(!matchMedia("(prefers-reduced-motion: reduce)").matches)r.dataset.intro="";setTimeout(function(){delete r.dataset.intro;if(!window.__enterOnView)delete r.dataset.js},6000);if(location.pathname.indexOf("/search")===0&&(new URLSearchParams(location.search).get("q")||"").trim())r.dataset.searchQuery=""${
+// It also marks the Christmas season, 1 December to 3 January in Taiwan
+// time (UTC+8, whatever the visitor's own clock zone): data-music-box turns
+// the portrait on the home page into a music box (components/home/portrait.tsx).
+// The date has to be read here, in the browser: a static page built in
+// November would otherwise stay in November.
+const bootScript = `(function(){var r=document.documentElement;try{history.scrollRestoration="manual"}catch(e){}if(!location.hash)scrollTo(0,0);r.dataset.js="";if(!matchMedia("(prefers-reduced-motion: reduce)").matches)r.dataset.intro="";setTimeout(function(){delete r.dataset.intro;if(!window.__enterOnView)delete r.dataset.js},6000);if(location.pathname.indexOf("/search")===0&&(new URLSearchParams(location.search).get("q")||"").trim())r.dataset.searchQuery="";var d=new Date(Date.now()+288e5),m=d.getUTCMonth();if(m===11||(m===0&&d.getUTCDate()<=3))r.dataset.musicBox=""${
   deferCjkCss
     ? `;var l=document.createElement("link");l.rel="stylesheet";l.href="${cjkCssHref}";l.setAttribute("data-cjk-font","");document.head.appendChild(l)`
     : ""
