@@ -64,7 +64,13 @@ export default function HomePage() {
           <div className="flex flex-col gap-5">
             <div className="enter-up flex flex-col items-center gap-8 [--enter-delay:120ms] lg:items-start">
               <h1 className="text-h2 lg:text-h1">{profile.name} 桂</h1>
-              <ScrollRing curtainTarget className="size-[108px] lg:hidden" />
+              {/* Mobile: the ring is a way down to the experience list. */}
+              <ScrollRing
+                curtainTarget
+                to="experience"
+                label="前往經歷"
+                className="size-[108px] lg:hidden"
+              />
             </div>
             {/* The self-introduction is not shown in this layout, but it stays
                 in the page for search engines, AI crawlers and screen
@@ -74,7 +80,7 @@ export default function HomePage() {
                 <p key={paragraph}>{paragraph}</p>
               ))}
             </div>
-            <ul className="enter-each [--enter-base:220ms]">
+            <ul id="experience" className="enter-each [--enter-base:220ms]">
               {experience.map((item) => (
                 <ExperienceItem
                   key={`${item.company}-${item.period}`}
