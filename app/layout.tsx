@@ -51,7 +51,15 @@ const deferCjkCss = process.env.NODE_ENV === "production";
 // the portrait on the home page into a music box (components/home/portrait.tsx).
 // The date has to be read here, in the browser: a static page built in
 // November would otherwise stay in November.
-const bootScript = `(function(){var r=document.documentElement;try{history.scrollRestoration="manual"}catch(e){}if(!location.hash)scrollTo(0,0);r.dataset.js="";if(!matchMedia("(prefers-reduced-motion: reduce)").matches)r.dataset.intro="";setTimeout(function(){delete r.dataset.intro;if(!window.__enterOnView)delete r.dataset.js},6000);if(location.pathname.indexOf("/search")===0&&(new URLSearchParams(location.search).get("q")||"").trim())r.dataset.searchQuery="";var d=new Date(Date.now()+288e5),m=d.getUTCMonth();if(m===11||(m===0&&d.getUTCDate()<=3))r.dataset.musicBox=""${
+//
+// Switched off for now: with MUSIC_BOX false the boot script never sets
+// data-music-box, so the portrait stays a plain link to About and nothing
+// of the music box shows. Set it to true to bring the season back.
+const MUSIC_BOX = false;
+const musicBoxScript = MUSIC_BOX
+  ? `var d=new Date(Date.now()+288e5),m=d.getUTCMonth();if(m===11||(m===0&&d.getUTCDate()<=3))r.dataset.musicBox=""`
+  : "";
+const bootScript = `(function(){var r=document.documentElement;try{history.scrollRestoration="manual"}catch(e){}if(!location.hash)scrollTo(0,0);r.dataset.js="";if(!matchMedia("(prefers-reduced-motion: reduce)").matches)r.dataset.intro="";setTimeout(function(){delete r.dataset.intro;if(!window.__enterOnView)delete r.dataset.js},6000);if(location.pathname.indexOf("/search")===0&&(new URLSearchParams(location.search).get("q")||"").trim())r.dataset.searchQuery="";${musicBoxScript}${
   deferCjkCss
     ? `;var l=document.createElement("link");l.rel="stylesheet";l.href="${cjkCssHref}";l.setAttribute("data-cjk-font","");document.head.appendChild(l)`
     : ""
