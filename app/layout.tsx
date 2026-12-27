@@ -42,6 +42,11 @@ const deferCjkCss = process.env.NODE_ENV === "production";
 // the top, where the intro is designed to open. Links to an anchor (/#works)
 // still land on it. page-curtain.tsx keeps the setting in step afterwards so
 // that Back/Forward inside the site keep their place.
+// Coming from another page of this site there is no intro: some in-site
+// navigations end in a full page load (a new deployment, a link opened in a
+// new tab), and the curtain would look like a loading screen between pages.
+// data-skip-intro hides it. A reload keeps the referrer, so it is told apart
+// by the navigation type and still plays the intro.
 // It also marks a search page opened with a keyword (/search/?q=…): the
 // results only exist in the browser, so the static page is short and the
 // footer is on screen; data-search-query keeps the room for them from the
@@ -59,7 +64,7 @@ const MUSIC_BOX = false;
 const musicBoxScript = MUSIC_BOX
   ? `var d=new Date(Date.now()+288e5),m=d.getUTCMonth();if(m===11||(m===0&&d.getUTCDate()<=3))r.dataset.musicBox=""`
   : "";
-const bootScript = `(function(){var r=document.documentElement;try{history.scrollRestoration="manual"}catch(e){}if(!location.hash)scrollTo(0,0);r.dataset.js="";if(!matchMedia("(prefers-reduced-motion: reduce)").matches)r.dataset.intro="";setTimeout(function(){delete r.dataset.intro;if(!window.__enterOnView)delete r.dataset.js},6000);if(location.pathname.indexOf("/search")===0&&(new URLSearchParams(location.search).get("q")||"").trim())r.dataset.searchQuery="";${musicBoxScript}${
+const bootScript = `(function(){var r=document.documentElement;try{history.scrollRestoration="manual"}catch(e){}if(!location.hash)scrollTo(0,0);r.dataset.js="";var skip=false;try{skip=!!document.referrer&&new URL(document.referrer).origin===location.origin&&performance.getEntriesByType("navigation")[0].type!=="reload"}catch(e){}if(skip)r.dataset.skipIntro="";else if(!matchMedia("(prefers-reduced-motion: reduce)").matches)r.dataset.intro="";setTimeout(function(){delete r.dataset.intro;if(!window.__enterOnView)delete r.dataset.js},6000);if(location.pathname.indexOf("/search")===0&&(new URLSearchParams(location.search).get("q")||"").trim())r.dataset.searchQuery="";${musicBoxScript}${
   deferCjkCss
     ? `;var l=document.createElement("link");l.rel="stylesheet";l.href="${cjkCssHref}";l.setAttribute("data-cjk-font","");document.head.appendChild(l)`
     : ""

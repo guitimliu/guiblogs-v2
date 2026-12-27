@@ -147,6 +147,11 @@ export function PageCurtain() {
 
   // Intro: hold until the web fonts are ready so the text doesn't jump.
   useEffect(() => {
+    // Full page load from inside the site: no intro (see app/layout.tsx).
+    if (document.documentElement.hasAttribute("data-skip-intro")) {
+      setState("idle");
+      return;
+    }
     let done = false;
     const finish = () => {
       if (done) return;

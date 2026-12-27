@@ -1051,6 +1051,11 @@ html[data-music-box] .music-box-badge {
   pointer-events: none;
 }
 
+/* Arriving from another page of this site (boot script in app/layout.tsx). */
+html[data-skip-intro] .page-curtain {
+  display: none;
+}
+
 .page-curtain-hole {
   /* Pinned to the centre of the screen. It must not be a grid item: once the
      hole outgrows the viewport its grid track grows with it and starts at the
