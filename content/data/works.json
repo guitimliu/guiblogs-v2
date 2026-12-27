@@ -71,6 +71,13 @@
     "featured": false
   },
   {
+    "title": "渦潮 WowCho ─ 募資平台",
+    "image": "/works/wowcho.webp",
+    "role": "2023 團隊專題 / 首頁與商品列表頁切版 / Uno.css + Vite / 靜態展示",
+    "url": "https://wowcho.guiblogs.com",
+    "featured": false
+  },
+  {
     "title": "2021 iThome 鐵人賽 ─ 30 天利用 Hexo 打造技術部落格",
     "image": "/works/ironman-2021.webp",
     "role": "30 天完賽",
@@ -80,7 +87,7 @@
   {
     "title": "Gui Site（個人作品集 v1）",
     "image": "/works/guiSite.webp",
-    "role": "SCSS + Nuxt 3，已改版為本站",
+    "role": "SCSS + Nuxt 3 / 已改版為本站",
     "url": "https://github.com/guitimliu/guisite_frontend",
     "featured": false
   }
