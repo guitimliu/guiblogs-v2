@@ -2,7 +2,7 @@
   {
     "title": "WebConf Taiwan 2026 ─ 官方網站",
     "image": "/works/webconf.webp",
-    "role": "開發組志工",
+    "role": "開發組志工 / 前端開發",
     "url": "https://webconf.tw/",
     "featured": true
   },
@@ -75,6 +75,13 @@
     "image": "/works/wowcho.webp",
     "role": "2023 團隊專題 / 首頁與商品列表頁切版 / Uno.css + Vite / 靜態展示",
     "url": "https://wowcho.guiblogs.com",
+    "featured": false
+  },
+  {
+    "title": "WordCamp Taiwan 2021 ─ 活動官方網站",
+    "image": "/works/wordcamp-2021.webp",
+    "role": "志工 / 網站組組長",
+    "url": "https://taiwan.wordcamp.org/2021/",
     "featured": false
   },
   {
