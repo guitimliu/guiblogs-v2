@@ -6,6 +6,7 @@ import { Icon } from "@/components/ui/icon";
 import { useStuck } from "@/components/ui/use-stuck";
 import { SEARCH_INPUT_ID } from "@/components/search/search-input-id";
 import { InputField } from "@/components/ui/input-field";
+import { LoadingRing } from "@/components/ui/loading-ring";
 import { ROW_ARROW, ROW_LINK, ROW_TEXT } from "@/components/ui/row-list";
 import { formatDate } from "@/lib/format";
 import { SEARCH_TYPES } from "@/lib/search";
@@ -13,8 +14,10 @@ import { SEARCH_TYPES } from "@/lib/search";
 // The index is built after `next build` (scripts/build-search-index.mjs) and
 // served as static files, so the bundler must leave this import alone.
 const PAGEFIND_URL = "/pagefind/pagefind.js";
-const PAGE_SIZE = 20;
-const DEBOUNCE_MS = 200;
+const PAGE_SIZE = 10;
+// Every search shows the loading ring for at least this long: most finish in
+// a few milliseconds, and the ring would only flicker.
+const LOADING_MIN_MS = 700;
 // Rows come in as they scroll into view, 80ms apart when several arrive
 // together — the numbers of components/enter-on-view.tsx, which does this
 // for the lists that are in the page from the start.
@@ -22,7 +25,7 @@ const ROW_GAP_MS = 80;
 // How long the rows give the column around them to fade up first, before
 // --enter-stagger (the column itself starts 120ms in: section.tsx).
 const COLUMN_LEAD_MS = 400;
-/** When the next row may start, and when the list first appeared. */
+/** When the next row may start, and when the search page appeared. */
 type RowQueue = { observer: IntersectionObserver; next: number; since: number };
 /** A CSS time as written or as minified: "220ms", ".22s". */
 function toMs(value: string): number {
@@ -45,17 +48,16 @@ type PagefindData = {
 type Pagefind = {
   init: () => Promise<void>;
   filters: () => Promise<unknown>;
-  debouncedSearch: (
+  search: (
     term: string,
     options?: object,
-    debounce?: number,
   ) => Promise<{
     results: { data: () => Promise<PagefindData> }[];
     /** Matches before the type filter. */
     unfilteredResultCount: number;
     /** Matches per filter value, as if that filter alone were applied. */
     totalFilters: Record<string, Record<string, number>>;
-  } | null>;
+  }>;
 };
 
 let pagefindLoad: Promise<Pagefind> | null = null;
@@ -125,7 +127,8 @@ const noKeyword = () => "";
 /**
  * The search page's field and results, over the posts, the works and the
  * About page; each result says which of the three it is. Results come from the
- * Pagefind index, loaded when the page opens. The keyword lives in the URL
+ * Pagefind index, loaded when the page opens. A search starts on submit (Enter
+ * or the button), not while typing. The keyword searched for lives in the URL
  * (/search/?q=flex), so a search can be shared, reloaded, and returned to
  * with the Back button.
  */
@@ -133,11 +136,22 @@ export function SiteSearch() {
   const fromUrl = useSyncExternalStore(noSubscription, keywordInUrl, noKeyword);
   // null until the reader types; from then on the field is theirs.
   const [typed, setTyped] = useState<string | null>(null);
+  // The keyword last searched for; null until the first submit, when it is the
+  // one in the URL. `run` counts submits, so the same keyword searches again.
+  const [submitted, setSubmitted] = useState<string | null>(null);
+  const [run, setRun] = useState(0);
   // Which kind of result to show; null is all of them.
   const [kind, setKind] = useState<string | null>(null);
   const [limit, setLimit] = useState(PAGE_SIZE);
   const [found, setFound] = useState<Found | null>(null);
+  // Whether `found` answers the current keyword, filter and page size.
+  const [ready, setReady] = useState(false);
   const [unavailable, setUnavailable] = useState(false);
+  // When the column around the rows started to fade up.
+  const mountedAt = useRef(0);
+  useEffect(() => {
+    mountedAt.current = performance.now();
+  }, []);
   // Rows wait for the scroll before they come in (.enter-up stays paused
   // until data-entered, globals.css). Rows that arrive together queue up
   // in page order, one step apart; a row that arrives later starts at once.
@@ -145,7 +159,7 @@ export function SiteSearch() {
   const rowRef = (row: HTMLLIElement | null) => {
     if (!row) return;
     if (!rows.current) {
-      const state = { next: 0, since: performance.now() } as RowQueue;
+      const state = { next: 0, since: mountedAt.current } as RowQueue;
       state.observer = new IntersectionObserver(
         (entries) => {
           const now = performance.now();
@@ -212,45 +226,57 @@ export function SiteSearch() {
   // Whether the field has stopped under the header (see the bar below).
   const { ref: bar, stuck } = useStuck<HTMLDivElement>();
   const term = typed ?? fromUrl;
+  const query = (submitted ?? fromUrl).trim();
 
-  // Start fetching the index right away rather than on the first keystroke.
+  // Start fetching the index right away rather than on the first search.
   useEffect(() => {
     loadPagefind().catch(() => setUnavailable(true));
   }, []);
 
-  const change = (value: string) => {
-    setTyped(value);
+  const search = (value: string) => {
+    const next = value.trim();
+    setReady(false);
+    setSubmitted(next);
+    setRun((n) => n + 1);
     setLimit(PAGE_SIZE);
-    const query = value.trim();
-    // replaceState: one history entry for the page, not one per keystroke.
+    // replaceState: one history entry for the page, not one per search.
     window.history.replaceState(
       null,
       "",
-      query ? `?q=${encodeURIComponent(query)}` : window.location.pathname,
+      next ? `?q=${encodeURIComponent(next)}` : window.location.pathname,
     );
   };
+  // Typing only fills the field: the last results stay until the next submit.
+  // Emptying it takes the page back to its start.
+  const change = (value: string) => {
+    setTyped(value);
+    if (!value && query) search("");
+  };
   const pick = (value: string | null) => {
+    if (value === kind) return;
+    setReady(false);
     setKind(value);
     setLimit(PAGE_SIZE);
   };
+  const showMore = () => {
+    setReady(false);
+    setLimit((n) => n + PAGE_SIZE);
+  };
 
   useEffect(() => {
-    const query = term.trim();
     if (!query) return;
     let stale = false;
+    const minimum = new Promise((resolve) => setTimeout(resolve, LOADING_MIN_MS));
     loadPagefind()
       .then(async (pagefind) => {
-        const search = await pagefind.debouncedSearch(
-          query,
-          kind ? { filters: { type: kind } } : {},
-          DEBOUNCE_MS,
-        );
-        // null: a newer keystroke took over inside Pagefind's debounce.
-        if (!search || stale) return;
+        const search = await pagefind.search(query, kind ? { filters: { type: kind } } : {});
+        if (stale) return;
         const data = await Promise.all(
           search.results.slice(0, limit).map((result) => result.data()),
         );
+        await minimum;
         if (stale) return;
+        setReady(true);
         setFound({
           query,
           items: data.map((item) => ({
@@ -268,12 +294,13 @@ export function SiteSearch() {
     return () => {
       stale = true;
     };
-  }, [term, kind, limit]);
+  }, [query, run, kind, limit]);
 
-  const query = term.trim();
-  // While a search is running, the previous results stay on screen.
   const results = found?.items ?? [];
-  const settled = found?.query === query;
+  const settled = ready && found?.query === query;
+  // "Show more" keeps the list and loads below it; any other search replaces
+  // the list with the ring.
+  const loadingMore = !settled && limit > PAGE_SIZE && results.length > 0;
   const nothingFound = settled && found.total === 0;
   const showFilter = !unavailable && !!query && !!found && found.total > 0;
   const filter = showFilter && (
@@ -296,13 +323,14 @@ export function SiteSearch() {
       }`}
     >
       <div className="min-w-0">
-        {/* Results appear as you type; submitting (Enter, the button, the
-            keyboard's search key) only puts the keyboard away. */}
+        {/* Submitting (Enter, the button, the keyboard's search key) starts
+            the search and puts the keyboard away. */}
         <form
           role="search"
           className="contents"
           onSubmit={(event) => {
             event.preventDefault();
+            search(term);
             if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
           }}
         >
@@ -365,6 +393,10 @@ export function SiteSearch() {
             </p>
           ) : !query ? (
             <Browse lead="或是從這裡找：" className="xl:hidden" />
+          ) : !settled && !loadingMore ? (
+            <div className="pt-12 lg:pt-20">
+              <LoadingRing label="搜尋中" className="size-[120px] lg:size-[160px]" />
+            </div>
           ) : nothingFound ? (
             <>
               <p className="text-body text-ink-muted">找不到跟「{query}」有關的內容。</p>
@@ -424,7 +456,7 @@ export function SiteSearch() {
                           {body}
                         </a>
                       ) : (
-                        // Results change with every keystroke; don't prefetch them.
+                        // Results change with every search; don't prefetch them.
                         <Link href={result.url} prefetch={false} className={row}>
                           {body}
                         </Link>
@@ -433,11 +465,16 @@ export function SiteSearch() {
                   );
                 })}
               </ul>
+              {loadingMore && (
+                <div className="mt-8">
+                  <LoadingRing label="載入更多結果" className="size-20" />
+                </div>
+              )}
               {settled && results.length < found.matches && (
                 <p className="mt-8 text-right">
                   <button
                     type="button"
-                    onClick={() => setLimit((n) => n + PAGE_SIZE)}
+                    onClick={showMore}
                     className="link-fill cursor-pointer px-0.5 text-h6"
                   >
                     再顯示 {Math.min(PAGE_SIZE, found.matches - results.length)} 筆 ↓
