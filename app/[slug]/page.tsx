@@ -7,13 +7,13 @@ import { ReadingBackground } from "@/components/reading-background";
 import { Toc, TOC_LAYOUT } from "@/components/toc";
 import { PageShell } from "@/components/ui/page-shell";
 import { Tag } from "@/components/ui/tag";
+import { crumbs } from "@/lib/crumbs";
 import { getProfile } from "@/lib/data";
 import { formatDate } from "@/lib/format";
 import { getAdjacentPosts, getPostBySlug, getPublishedPosts } from "@/lib/posts";
 import {
   blogPostingSchema,
   breadcrumbSchema,
-  type Crumb,
   jsonLdGraph,
 } from "@/lib/schema";
 import {
@@ -81,32 +81,17 @@ export default async function PostPage({
 
   const { prev, next } = getAdjacentPosts(slug);
   const profile = getProfile();
-  const primaryCategory = post.categories[0];
-  const parentCrumbs: Crumb[] = [
-    { name: "首頁", url: `${site.url}/` },
-    ...(primaryCategory
-      ? [
-          {
-            name: primaryCategory,
-            url: `${site.url}/categories/${encodeURIComponent(primaryCategory)}/`,
-          },
-        ]
-      : []),
-  ];
-  const schemaCrumbs: Crumb[] = [
-    ...parentCrumbs,
-    { name: post.title, url: postUrl(post) },
-  ];
+  const trail = crumbs.post(post);
 
   return (
     <div className="relative">
       <ReadingBackground />
-      <PageShell label="Blog" labelHref="/blog/" crumbs={schemaCrumbs}>
+      <PageShell label="Blog" labelHref="/blog/" crumbs={trail}>
         <article className={post.toc.length > 0 ? TOC_LAYOUT : "max-w-[760px]"}>
           <JsonLd
             data={jsonLdGraph(
               blogPostingSchema(post),
-              breadcrumbSchema(schemaCrumbs),
+              breadcrumbSchema(trail),
             )}
           />
           {/* Search (Pagefind) indexes the title and the body only; the date

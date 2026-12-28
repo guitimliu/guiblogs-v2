@@ -4,12 +4,12 @@ import { JsonLd } from "@/components/json-ld";
 import { Icon } from "@/components/ui/icon";
 import { PageShell } from "@/components/ui/page-shell";
 import { ROW_ARROW, ROW_LINK, ROW_TEXT } from "@/components/ui/row-list";
+import { crumbs } from "@/lib/crumbs";
 import { formatMonthDay } from "@/lib/format";
 import { getArchives } from "@/lib/posts";
 import {
   breadcrumbSchema,
   collectionPageSchema,
-  type Crumb,
   jsonLdGraph,
 } from "@/lib/schema";
 import { site } from "@/lib/site";
@@ -19,19 +19,13 @@ export const metadata: Metadata = {
   alternates: { canonical: "/archives/" },
 };
 
-const parentCrumbs: Crumb[] = [{ name: "首頁", url: `${site.url}/` }];
-const schemaCrumbs: Crumb[] = [
-  ...parentCrumbs,
-  { name: "歸檔", url: `${site.url}/archives/` },
-];
-
 export default function ArchivesPage() {
   return (
-    <PageShell label="Archives" crumbs={schemaCrumbs} heading="歸檔">
+    <PageShell label="Archives" crumbs={crumbs.archives} heading="歸檔">
       <JsonLd
         data={jsonLdGraph(
           collectionPageSchema({ name: "歸檔", url: `${site.url}/archives/` }),
-          breadcrumbSchema(schemaCrumbs),
+          breadcrumbSchema(crumbs.archives),
         )}
       />
       <div className="flex flex-col gap-20 lg:gap-[120px]">

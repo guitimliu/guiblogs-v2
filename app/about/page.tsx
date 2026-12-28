@@ -4,14 +4,13 @@ import { allPages } from "content-collections";
 import { JsonLd } from "@/components/json-ld";
 import { Toc, TOC_LAYOUT } from "@/components/toc";
 import { PageShell } from "@/components/ui/page-shell";
+import { crumbs } from "@/lib/crumbs";
 import {
   breadcrumbSchema,
-  type Crumb,
   jsonLdGraph,
   profilePageSchema,
 } from "@/lib/schema";
 import { SEARCH_TYPES } from "@/lib/search";
-import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "關於我",
@@ -22,16 +21,10 @@ export default function AboutPage() {
   const page = allPages.find((p) => p.slug === "about");
   if (!page) notFound();
 
-  const parentCrumbs: Crumb[] = [{ name: "首頁", url: `${site.url}/` }];
-  const schemaCrumbs: Crumb[] = [
-    ...parentCrumbs,
-    { name: "關於我", url: `${site.url}/about/` },
-  ];
-
   return (
-    <PageShell label="About" crumbs={schemaCrumbs} heading={page.title}>
+    <PageShell label="About" crumbs={crumbs.about} heading={page.title}>
       <JsonLd
-        data={jsonLdGraph(profilePageSchema(), breadcrumbSchema(schemaCrumbs))}
+        data={jsonLdGraph(profilePageSchema(), breadcrumbSchema(crumbs.about))}
       />
       <div className={page.toc.length > 0 ? TOC_LAYOUT : "max-w-[760px]"}>
         {/* Above the text on small screens, beside it from 1200px. */}

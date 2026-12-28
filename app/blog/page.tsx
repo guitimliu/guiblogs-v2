@@ -4,11 +4,11 @@ import { JsonLd } from "@/components/json-ld";
 import { BlogCardList, postToCard } from "@/components/ui/blog-card";
 import { PageShell } from "@/components/ui/page-shell";
 import { Pagination } from "@/components/ui/pagination";
+import { crumbs } from "@/lib/crumbs";
 import { getPostsPage, getTotalPages } from "@/lib/posts";
 import {
   breadcrumbSchema,
   collectionPageSchema,
-  type Crumb,
   jsonLdGraph,
 } from "@/lib/schema";
 import { site } from "@/lib/site";
@@ -18,23 +18,17 @@ export const metadata: Metadata = {
   alternates: { canonical: "/blog/" },
 };
 
-const parentCrumbs: Crumb[] = [{ name: "首頁", url: `${site.url}/` }];
-const schemaCrumbs: Crumb[] = [
-  ...parentCrumbs,
-  { name: "Blog", url: `${site.url}/blog/` },
-];
-
 export default function BlogIndexPage() {
   return (
     <PageShell
       label="Blog"
-      crumbs={schemaCrumbs}
+      crumbs={crumbs.blog}
       aside={<CategoryNav variant="column" className="hidden lg:block" />}
     >
       <JsonLd
         data={jsonLdGraph(
           collectionPageSchema({ name: "Blog", url: `${site.url}/blog/` }),
-          breadcrumbSchema(schemaCrumbs),
+          breadcrumbSchema(crumbs.blog),
         )}
       />
       <h1 className="sr-only">Blog</h1>

@@ -4,11 +4,11 @@ import { JsonLd } from "@/components/json-ld";
 import { BlogCardList, postToCard } from "@/components/ui/blog-card";
 import { PageShell } from "@/components/ui/page-shell";
 import { Pagination } from "@/components/ui/pagination";
+import { crumbs } from "@/lib/crumbs";
 import { getPostsPage, getTotalPages } from "@/lib/posts";
 import {
   breadcrumbSchema,
   collectionPageSchema,
-  type Crumb,
   jsonLdGraph,
 } from "@/lib/schema";
 import { site } from "@/lib/site";
@@ -41,25 +41,18 @@ export default async function BlogPagePage({
   const { page } = await params;
   const current = Number(page);
   const pageUrl = `${site.url}/blog/page/${current}/`;
-  const parentCrumbs: Crumb[] = [
-    { name: "首頁", url: `${site.url}/` },
-    { name: "Blog", url: `${site.url}/blog/` },
-  ];
-  const schemaCrumbs: Crumb[] = [
-    ...parentCrumbs,
-    { name: `第 ${current} 頁`, url: pageUrl },
-  ];
+  const trail = crumbs.blogPage(current);
   return (
     <PageShell
       label="Blog"
       labelHref="/blog/"
-      crumbs={schemaCrumbs}
+      crumbs={trail}
       aside={<CategoryNav variant="column" className="hidden lg:block" />}
     >
       <JsonLd
         data={jsonLdGraph(
           collectionPageSchema({ name: `Blog — 第 ${current} 頁`, url: pageUrl }),
-          breadcrumbSchema(schemaCrumbs),
+          breadcrumbSchema(trail),
         )}
       />
       <h1 className="sr-only">Blog — 第 {current} 頁</h1>

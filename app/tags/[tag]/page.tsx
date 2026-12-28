@@ -3,11 +3,11 @@ import { notFound } from "next/navigation";
 import { JsonLd } from "@/components/json-ld";
 import { BlogCardList, postToCard } from "@/components/ui/blog-card";
 import { PageShell } from "@/components/ui/page-shell";
+import { crumbs } from "@/lib/crumbs";
 import { getAllTags, getPostsByTag } from "@/lib/posts";
 import {
   breadcrumbSchema,
   collectionPageSchema,
-  type Crumb,
   jsonLdGraph,
 } from "@/lib/schema";
 import { site } from "@/lib/site";
@@ -43,23 +43,19 @@ export default async function TagPage({
   if (posts.length === 0) notFound();
 
   const url = `${site.url}/tags/${encodeURIComponent(name)}/`;
-  const parentCrumbs: Crumb[] = [
-    { name: "首頁", url: `${site.url}/` },
-    { name: "標籤", url: `${site.url}/tags/` },
-  ];
-  const schemaCrumbs: Crumb[] = [...parentCrumbs, { name: `#${name}`, url }];
+  const trail = crumbs.tag(name);
 
   return (
     <PageShell
       label="Tags"
       labelHref="/tags/"
-      crumbs={schemaCrumbs}
+      crumbs={trail}
       heading={`#${name}`}
     >
       <JsonLd
         data={jsonLdGraph(
           collectionPageSchema({ name: `標籤：${name}`, url }),
-          breadcrumbSchema(schemaCrumbs),
+          breadcrumbSchema(trail),
         )}
       />
       <BlogCardList list={posts.map(postToCard)} />

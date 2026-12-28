@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { SiteSearch } from "@/components/search/site-search";
 import { PageShell } from "@/components/ui/page-shell";
-import type { Crumb } from "@/lib/schema";
-import { site } from "@/lib/site";
+import { crumbs } from "@/lib/crumbs";
 
 export const metadata: Metadata = {
   title: "搜尋",
@@ -11,14 +10,9 @@ export const metadata: Metadata = {
   robots: { index: false, follow: true },
 };
 
-const crumbs: Crumb[] = [
-  { name: "首頁", url: `${site.url}/` },
-  { name: "搜尋", url: `${site.url}/search/` },
-];
-
 export default function SearchPage() {
   return (
-    <PageShell label="Search" crumbs={crumbs}>
+    <PageShell label="Search" crumbs={crumbs.search}>
       <h1 className="sr-only">搜尋</h1>
       <SiteSearch />
     </PageShell>

@@ -4,11 +4,11 @@ import { CategoryNav } from "@/components/blog/category-nav";
 import { JsonLd } from "@/components/json-ld";
 import { BlogCardList, postToCard } from "@/components/ui/blog-card";
 import { PageShell } from "@/components/ui/page-shell";
+import { crumbs } from "@/lib/crumbs";
 import { getAllCategories, getPostsByCategory } from "@/lib/posts";
 import {
   breadcrumbSchema,
   collectionPageSchema,
-  type Crumb,
   jsonLdGraph,
 } from "@/lib/schema";
 import { site } from "@/lib/site";
@@ -46,24 +46,20 @@ export default async function CategoryPage({
   if (posts.length === 0) notFound();
 
   const url = `${site.url}/categories/${encodeURIComponent(name)}/`;
-  const parentCrumbs: Crumb[] = [
-    { name: "首頁", url: `${site.url}/` },
-    { name: "分類", url: `${site.url}/categories/` },
-  ];
-  const schemaCrumbs: Crumb[] = [...parentCrumbs, { name, url }];
+  const trail = crumbs.category(name);
 
   return (
     <PageShell
       label="Categories"
       labelHref="/categories/"
-      crumbs={schemaCrumbs}
+      crumbs={trail}
       heading={`${name}`}
       aside={<CategoryNav variant="column" className="hidden lg:block" active={name} />}
     >
       <JsonLd
         data={jsonLdGraph(
           collectionPageSchema({ name: `分類：${name}`, url }),
-          breadcrumbSchema(schemaCrumbs),
+          breadcrumbSchema(trail),
         )}
       />
       {/* Small screens: the categories in a row above the list; from lg
