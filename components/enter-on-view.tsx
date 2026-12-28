@@ -78,6 +78,8 @@ export function EnterOnView() {
     const clock = () => (origin === null ? 0 : performance.now() - origin);
     // Per .enter-each list: when the next row may start, on that clock.
     const queues = new Map<Element, number>();
+    // Per .enter-each list: the latest a row may start, on that clock.
+    const limits = new Map<Element, number>();
 
     const observers = new Map<number, IntersectionObserver>();
     /** Resolves when the blocks' images are decoded, or after IMAGE_WAIT_MS. */
@@ -194,12 +196,17 @@ export function EnterOnView() {
           const hold = origin === null ? toMs(styles.getPropertyValue("--intro-wait")) : 0;
           const earliest = now + base + hold;
           // The limit counts from the first row of this arrival, so a list
-          // that opens with a wait keeps its steps after it.
+          // that opens with a wait keeps its steps after it. It never moves
+          // back: a row on the edge of the trigger line can arrive a moment
+          // after the others, while they are still in that opening wait, and
+          // a limit counted from its own arrival would let it overtake them.
           const opened = openedAt.get(list) ?? earliest;
           openedAt.set(list, opened);
+          const limit = Math.max(opened + ROW_WAIT_MAX_MS * stagger, limits.get(list) ?? 0);
+          limits.set(list, limit);
           const start = Math.min(
             Math.max(earliest, queues.get(list) ?? 0),
-            Math.max(earliest, opened + ROW_WAIT_MAX_MS * stagger),
+            Math.max(earliest, limit),
           );
           queues.set(list, start + ROW_STEP_MS * stagger);
           row.style.animationDelay = `${Math.round(start - now)}ms`;
