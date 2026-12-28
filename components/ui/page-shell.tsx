@@ -13,6 +13,7 @@ export function PageShell({
   crumbs,
   heading,
   aside,
+  stickyAside,
   contentDelay,
   children,
 }: {
@@ -25,6 +26,8 @@ export function PageShell({
   heading?: ReactNode;
   /** Extra controls next to the TitleButton (see Section). */
   aside?: ReactNode;
+  /** Keep those controls in reach while the content scrolls (see Section). */
+  stickyAside?: boolean;
   /** Hold the content column back, e.g. until the aside has come in (ms). */
   contentDelay?: number;
   children: ReactNode;
@@ -35,6 +38,7 @@ export function PageShell({
         title={label}
         titleHref={labelHref}
         aside={aside}
+        stickyAside={stickyAside}
         enter={false}
         enterContentDelay={contentDelay}
       >

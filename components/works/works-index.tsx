@@ -42,12 +42,17 @@ export function WorksIndex({
             groups={groups}
             active={active}
             onChange={(index) => {
+              // A tab is a new list, so it starts from its top, like the
+              // category pages of the Blog. "instant": the page's smooth
+              // scrolling would run back past the new cards.
+              window.scrollTo({ top: 0, behavior: "instant" });
               setActive(index);
               setLead(0);
             }}
           />
         )
       }
+      stickyAside
       contentDelay={CARDS_AFTER_TABS_MS}
     >
       {children}

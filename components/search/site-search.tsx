@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Icon } from "@/components/ui/icon";
+import { useStuck } from "@/components/ui/use-stuck";
 import { SEARCH_INPUT_ID } from "@/components/search/search-input-id";
 import { InputField } from "@/components/ui/input-field";
 import { ROW_ARROW, ROW_LINK, ROW_TEXT } from "@/components/ui/row-list";
@@ -209,24 +210,7 @@ export function SiteSearch() {
   useEffect(() => () => rows.current?.observer.disconnect(), []);
 
   // Whether the field has stopped under the header (see the bar below).
-  const bar = useRef<HTMLDivElement>(null);
-  const [stuck, setStuck] = useState(false);
-  useEffect(() => {
-    const check = () => {
-      const el = bar.current;
-      if (!el) return;
-      const stop = parseFloat(getComputedStyle(el).top) || 0;
-      setStuck(window.scrollY > 0 && el.getBoundingClientRect().top - stop < 1);
-    };
-    const first = requestAnimationFrame(check);
-    window.addEventListener("scroll", check, { passive: true });
-    window.addEventListener("resize", check);
-    return () => {
-      cancelAnimationFrame(first);
-      window.removeEventListener("scroll", check);
-      window.removeEventListener("resize", check);
-    };
-  }, []);
+  const { ref: bar, stuck } = useStuck<HTMLDivElement>();
   const term = typed ?? fromUrl;
 
   // Start fetching the index right away rather than on the first keystroke.
