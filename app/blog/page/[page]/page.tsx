@@ -65,7 +65,7 @@ export default async function BlogPagePage({
       <h1 className="sr-only">Blog — 第 {current} 頁</h1>
       {/* Small screens: the categories in a row above the list; from lg
           they are the column under the title (aside). */}
-      <CategoryNav variant="row" className="enter-up mb-8 lg:hidden" />
+      <CategoryNav variant="row" className="enter-up lg:hidden" />
       <BlogCardList list={getPostsPage(current).map(postToCard)} />
       <Pagination current={current} total={getTotalPages()} basePath={site.blogBasePath} />
     </PageShell>

@@ -40,7 +40,7 @@ export default function BlogIndexPage() {
       <h1 className="sr-only">Blog</h1>
       {/* Small screens: the categories in a row above the list; from lg
           they are the column under the title (aside). */}
-      <CategoryNav variant="row" className="enter-up mb-8 lg:hidden" />
+      <CategoryNav variant="row" className="enter-up lg:hidden" />
       <BlogCardList list={getPostsPage(1).map(postToCard)} />
       <Pagination current={1} total={getTotalPages()} basePath={site.blogBasePath} />
     </PageShell>

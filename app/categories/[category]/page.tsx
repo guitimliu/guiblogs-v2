@@ -68,7 +68,7 @@ export default async function CategoryPage({
       />
       {/* Small screens: the categories in a row above the list; from lg
           they are the column under the title (aside). */}
-      <CategoryNav variant="row" className="enter-up mb-8 lg:hidden" active={name} />
+      <CategoryNav variant="row" className="enter-up lg:hidden" active={name} />
       <BlogCardList list={posts.map(postToCard)} />
     </PageShell>
   );

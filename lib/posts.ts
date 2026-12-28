@@ -59,11 +59,11 @@ export function getAllCategories(): Taxonomy[] {
   return collectTaxonomy((post) => post.categories);
 }
 
-/** The categories with the most posts, largest first (ties by name). */
-export function getTopCategories(limit: number): Taxonomy[] {
-  return getAllCategories()
-    .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name))
-    .slice(0, limit);
+/** Every category, the ones with the most posts first (ties by name). */
+export function getCategoriesByCount(): Taxonomy[] {
+  return getAllCategories().sort(
+    (a, b) => b.count - a.count || a.name.localeCompare(b.name),
+  );
 }
 
 export function getPostsByTag(tag: string): Post[] {
