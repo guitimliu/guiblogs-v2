@@ -990,7 +990,8 @@ html[data-music-box] .music-box-badge {
 }
 
 .prose :not(pre) > code {
-  background: var(--inline-code-bg, var(--color-surface));
+  /* White: grey would be lost on the grey page (PageBackground). */
+  background: var(--color-paper);
   border: 1px solid var(--color-ink-10);
   border-radius: 6px;
   padding: 0.1em 0.4em;

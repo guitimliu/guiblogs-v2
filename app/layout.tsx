@@ -11,6 +11,7 @@ import { Footer } from "@/components/footer";
 import { GoogleAnalytics } from "@/components/google-analytics";
 import { Header, type NavLink } from "@/components/header";
 import { JsonLd } from "@/components/json-ld";
+import { PageBackground } from "@/components/page-background";
 import { PageCurtain } from "@/components/page-curtain";
 import { getProfile } from "@/lib/data";
 import {
@@ -161,6 +162,7 @@ export default function RootLayout({
         <PageCurtain />
         <EnterOnView />
         <BackgroundBlobs />
+        <PageBackground />
         <Header socialLinks={socialLinks} />
         <main className="flex-1">{children}</main>
         <Footer socialLinks={socialLinks} />

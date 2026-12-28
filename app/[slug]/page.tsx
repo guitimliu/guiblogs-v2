@@ -3,7 +3,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Comments } from "@/components/comments";
 import { JsonLd } from "@/components/json-ld";
-import { ReadingBackground } from "@/components/reading-background";
 import { Toc, TOC_LAYOUT } from "@/components/toc";
 import { PageShell } from "@/components/ui/page-shell";
 import { Tag } from "@/components/ui/tag";
@@ -84,122 +83,118 @@ export default async function PostPage({
   const trail = crumbs.post(post);
 
   return (
-    <div className="relative">
-      <ReadingBackground />
-      <PageShell label="Blog" labelHref="/blog/" crumbs={trail}>
-        <article className={post.toc.length > 0 ? TOC_LAYOUT : "max-w-[760px]"}>
-          <JsonLd
-            data={jsonLdGraph(
-              blogPostingSchema(post),
-              breadcrumbSchema(trail),
-            )}
-          />
-          {/* Search (Pagefind) indexes the title and the body only; the date
-              and the kind of result (see SEARCH_TYPES) come back with each hit. */}
-          <header
-            className="enter-up mb-10"
-            data-pagefind-body
-            data-pagefind-meta={`date:${post.date}`}
-          >
-            {/* One "key:value" per attribute — Pagefind doesn't split a list. */}
-            <h1
-              className="text-h3 leading-snug lg:text-h1 lg:leading-snug"
-              data-pagefind-meta={`type:${SEARCH_TYPES.post}`}
-              data-pagefind-filter={`type:${SEARCH_TYPES.post}`}
-            >
-              {post.title}
-            </h1>
-            <p className="mt-5 text-caption text-ink-muted" data-pagefind-ignore>
-              <Link href="/about/" className="transition-colors hover:text-ink">
-                {profile.name}
-              </Link>
-              <span className="mx-2 text-ink-30">·</span>
-              <time dateTime={post.date}>{formatDate(post.date)}</time>
-              <span className="mx-2 text-ink-30">/</span>
-              {post.readingTimeMinutes} min
-              {post.categories.length > 0 && (
-                <>
-                  <span className="mx-2 text-ink-30">·</span>
-                  {post.categories.map((category, i) => (
-                    <span key={category}>
-                      {i > 0 && "、"}
-                      <Link
-                        href={`/categories/${category}/`}
-                        className="transition-colors hover:text-ink"
-                      >
-                        {category}
-                      </Link>
-                    </span>
-                  ))}
-                </>
-              )}
-            </p>
-            {post.cover && (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={toAbsoluteHttps(post.cover)}
-                alt=""
-                // First thing on the page and usually its largest element:
-                // load it right away instead of lazily.
-                fetchPriority="high"
-                decoding="async"
-                className="mt-8 aspect-[2/1] w-full rounded-field object-cover"
-              />
-            )}
-          </header>
-
-          <Toc entries={post.toc} />
-
-          <div
-            // White inline code: its usual grey is the page's own here.
-            className="enter-up prose [--enter-delay:200ms] [--inline-code-bg:var(--color-paper)]"
-            data-pagefind-body
-            dangerouslySetInnerHTML={{ __html: post.html }}
-          />
-
-          {post.tags.length > 0 && (
-            <ul className="mt-12 flex flex-wrap gap-3">
-              {post.tags.map((tag) => (
-                <li key={tag}>
-                  <Tag href={`/tags/${tag}/`}>#{tag}</Tag>
-                </li>
-              ))}
-            </ul>
+    <PageShell label="Blog" labelHref="/blog/" crumbs={trail}>
+      <article className={post.toc.length > 0 ? TOC_LAYOUT : "max-w-[760px]"}>
+        <JsonLd
+          data={jsonLdGraph(
+            blogPostingSchema(post),
+            breadcrumbSchema(trail),
           )}
-
-          <nav
-            aria-label="上下篇文章"
-            className="mt-12 flex flex-col gap-4 border-t-2 border-ink pt-6 text-h6 leading-normal sm:flex-row sm:justify-between sm:gap-10"
+        />
+        {/* Search (Pagefind) indexes the title and the body only; the date
+            and the kind of result (see SEARCH_TYPES) come back with each hit. */}
+        <header
+          className="enter-up mb-10"
+          data-pagefind-body
+          data-pagefind-meta={`date:${post.date}`}
+        >
+          {/* One "key:value" per attribute — Pagefind doesn't split a list. */}
+          <h1
+            className="text-h3 leading-snug lg:text-h1 lg:leading-snug"
+            data-pagefind-meta={`type:${SEARCH_TYPES.post}`}
+            data-pagefind-filter={`type:${SEARCH_TYPES.post}`}
           >
-            {prev ? (
-              <Link
-                href={`/${prev.slug}/`}
-                className="text-ink-muted transition-colors hover:text-ink sm:max-w-[45%]"
-              >
-                ← {prev.title}
-              </Link>
-            ) : (
-              <span />
+            {post.title}
+          </h1>
+          <p className="mt-5 text-caption text-ink-muted" data-pagefind-ignore>
+            <Link href="/about/" className="transition-colors hover:text-ink">
+              {profile.name}
+            </Link>
+            <span className="mx-2 text-ink-30">·</span>
+            <time dateTime={post.date}>{formatDate(post.date)}</time>
+            <span className="mx-2 text-ink-30">/</span>
+            {post.readingTimeMinutes} min
+            {post.categories.length > 0 && (
+              <>
+                <span className="mx-2 text-ink-30">·</span>
+                {post.categories.map((category, i) => (
+                  <span key={category}>
+                    {i > 0 && "、"}
+                    <Link
+                      href={`/categories/${category}/`}
+                      className="transition-colors hover:text-ink"
+                    >
+                      {category}
+                    </Link>
+                  </span>
+                ))}
+              </>
             )}
-            {next ? (
-              <Link
-                href={`/${next.slug}/`}
-                className="text-ink-muted transition-colors hover:text-ink sm:max-w-[45%] sm:text-right"
-              >
-                {next.title} →
-              </Link>
-            ) : (
-              <span />
-            )}
-          </nav>
+          </p>
+          {post.cover && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={toAbsoluteHttps(post.cover)}
+              alt=""
+              // First thing on the page and usually its largest element:
+              // load it right away instead of lazily.
+              fetchPriority="high"
+              decoding="async"
+              className="mt-8 aspect-[2/1] w-full rounded-field object-cover"
+            />
+          )}
+        </header>
 
-          <Comments
-            identifier={`/${slug}/`}
-            url={`${site.url}/${slug}/`}
-            title={post.title}
-          />
-        </article>
-      </PageShell>
-    </div>
+        <Toc entries={post.toc} />
+
+        <div
+          className="enter-up prose [--enter-delay:200ms]"
+          data-pagefind-body
+          dangerouslySetInnerHTML={{ __html: post.html }}
+        />
+
+        {post.tags.length > 0 && (
+          <ul className="mt-12 flex flex-wrap gap-3">
+            {post.tags.map((tag) => (
+              <li key={tag}>
+                <Tag href={`/tags/${tag}/`}>#{tag}</Tag>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        <nav
+          aria-label="上下篇文章"
+          className="mt-12 flex flex-col gap-4 border-t-2 border-ink pt-6 text-h6 leading-normal sm:flex-row sm:justify-between sm:gap-10"
+        >
+          {prev ? (
+            <Link
+              href={`/${prev.slug}/`}
+              className="text-ink-muted transition-colors hover:text-ink sm:max-w-[45%]"
+            >
+              ← {prev.title}
+            </Link>
+          ) : (
+            <span />
+          )}
+          {next ? (
+            <Link
+              href={`/${next.slug}/`}
+              className="text-ink-muted transition-colors hover:text-ink sm:max-w-[45%] sm:text-right"
+            >
+              {next.title} →
+            </Link>
+          ) : (
+            <span />
+          )}
+        </nav>
+
+        <Comments
+          identifier={`/${slug}/`}
+          url={`${site.url}/${slug}/`}
+          title={post.title}
+        />
+      </article>
+    </PageShell>
   );
 }

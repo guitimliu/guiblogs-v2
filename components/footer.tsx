@@ -23,6 +23,13 @@ export function Footer({ socialLinks }: { socialLinks: NavLink[] }) {
       data-enter-on-view="96"
       className="relative bg-paper px-3 py-10 text-center lg:px-[60px] lg:py-0 lg:text-left"
     >
+      {/* The page's colour dissolves into the white footer instead of being
+          cut off by it. Belongs to the footer, so it stays put while <main>
+          fades between pages. */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 bottom-full -z-10 h-[96px] bg-linear-to-b from-transparent to-paper lg:h-[160px]"
+      />
       <div className="relative flex flex-col items-center gap-6 lg:flex-row lg:items-center lg:justify-between lg:pb-[26px] lg:pt-[60px]">
         <div className="enter-up [--enter-delay:100ms]">
           <SiteTitle align="center-until-lg" />
